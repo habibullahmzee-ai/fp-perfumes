@@ -19,7 +19,7 @@ window.STORE_CONFIG = {
   slogan: "We Don't Sell Perfume, We Promise Fragrance.",
   promiseBadge: "12 Ghanta Promise • 100% Imported Oils",
   whatsappNumber: "923333246535",
-  supportEmail: "orders@fragrancepromise.example",
+  supportEmail: "adnanusha@gmail.com",
   instagramHandle: "@fragrancepromise.pk",
   cityOrigin: "Karachi, Pakistan",
   currencySymbol: "Rs.",
