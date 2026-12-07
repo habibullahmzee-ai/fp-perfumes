@@ -123,6 +123,60 @@
     }, 2400);
   }
 
+  function injectCatalogSchema() {
+    if (!Array.isArray(cfg.products) || !cfg.products.length) return;
+    const baseUrl = String(cfg.siteUrl || window.location.origin || "").replace(/\/+$/, "");
+
+    const schemaPayload = {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      "name": `${cfg.brandName} Perfume Collection`,
+      "numberOfItems": cfg.products.length,
+      "itemListElement": cfg.products.slice(0, 22).map((p, idx) => {
+        const prices = (p.variants || []).map((v) => Number(v.price)).filter((n) => !Number.isNaN(n));
+        const minPrice = prices.length ? Math.min(...prices) : 350;
+        const maxPrice = prices.length ? Math.max(...prices) : 5000;
+        const imgUrl = p.image && p.image.startsWith("http")
+          ? p.image
+          : `${baseUrl}/${String(p.image || "assets/images/fp-logo.jpg").replace(/^\/+/, "")}`;
+
+        return {
+          "@type": "ListItem",
+          "position": idx + 1,
+          "item": {
+            "@type": "Product",
+            "name": `${p.name} — ${cfg.brandName}`,
+            "description": p.description || p.subtitle,
+            "image": imgUrl,
+            "sku": p.id,
+            "brand": {
+              "@type": "Brand",
+              "name": p.house || cfg.brandName
+            },
+            "offers": {
+              "@type": "AggregateOffer",
+              "priceCurrency": "PKR",
+              "lowPrice": minPrice,
+              "highPrice": maxPrice,
+              "offerCount": (p.variants || []).length || 5,
+              "availability": "https://schema.org/InStock",
+              "url": `${baseUrl}/#collection`
+            }
+          }
+        };
+      })
+    };
+
+    let scriptEl = document.getElementById("fp-catalog-schema");
+    if (!scriptEl) {
+      scriptEl = document.createElement("script");
+      scriptEl.type = "application/ld+json";
+      scriptEl.id = "fp-catalog-schema";
+      document.head.appendChild(scriptEl);
+    }
+    scriptEl.textContent = JSON.stringify(schemaPayload);
+  }
+
   function hydrateBrandMeta() {
     document.title = `${cfg.brandName} (${cfg.brandShort || "FP"}) — ${cfg.slogan || ""}`;
     els.brandNav.textContent = cfg.brandName;
@@ -421,7 +475,7 @@
     if (totals.subtotal === 0) {
       els.freeShipBanner.textContent = `Free delivery unlocked on orders over ${formatMoney(cfg.freeDeliveryThreshold)}`;
     } else if (totals.subtotal >= cfg.freeDeliveryThreshold) {
-      els.freeShipBanner.textContent = "Unlocked: FREE Nationwide Delivery on your order!";
+      els.freeShipBanner.textContent = "Unlocked: FREE delivery on your order!";
     } else {
       const remaining = cfg.freeDeliveryThreshold - totals.subtotal;
       els.freeShipBanner.textContent = `Add ${formatMoney(remaining)} more to unlock FREE delivery`;
@@ -494,6 +548,9 @@
         <strong>Payable Total:</strong> ${formatMoney(totals.total)}
         (${totals.shipping === 0 ? "Free Delivery" : `Includes ${formatMoney(totals.shipping)} delivery`})
       </div>
+      <div style="margin-top: 0.25rem; font-size: 0.8rem; color: var(--muted);">
+        COD is available in Karachi only; outstation orders ship via advance payment.
+      </div>
     `;
     els.checkoutForm.hidden = false;
     els.orderConfirmedView.hidden = true;
@@ -510,6 +567,12 @@
     const payment = document.getElementById("cust-payment").value;
     const address = document.getElementById("cust-address").value.trim();
     const note = document.getElementById("cust-note").value.trim();
+
+    const isKarachi = city.toLowerCase().includes("karachi");
+    const isCod = payment.toLowerCase().includes("cash on delivery");
+    if (!isKarachi && isCod) {
+      showToast("Note: COD is for Karachi only; advance payment applies outside Karachi.");
+    }
 
     const totals = getCartTotals();
     const orderId = `FP-${Math.floor(1000 + Math.random() * 9000)}`;
@@ -697,13 +760,15 @@
 
   // Boot
   hydrateBrandMeta();
+  injectCatalogSchema();
   populateCompanyFilter();
   renderProducts();
   renderReviews();
   renderQuizRecommendation();
   renderCart();
   bindEvents();
-// Fit all 5 size buttons (05ml to 100ml) cleanly inside product cards
+
+  // Fit all 5 size buttons (05ml to 100ml) cleanly inside product cards
   const variantFixStyle = document.createElement("style");
   variantFixStyle.textContent = `
     .product-card { min-width: 0; }
