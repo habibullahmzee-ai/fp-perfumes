@@ -96,6 +96,74 @@
     return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
   }
 
+  function getAdvanceDetailsWhatsAppUrl(cityName = "") {
+    const cityText = cityName ? ` for ${cityName}` : "";
+    const msg = `Assalam-o-Alaikum ${cfg.brandName}, please share EasyPaisa / JazzCash / Bank account details for advance payment${cityText}.`;
+    return buildWhatsAppUrl(msg);
+  }
+
+  function isKarachiCity(cityValue) {
+    const clean = String(cityValue || "").trim().toLowerCase();
+    if (!clean) return true; // Default before city is typed
+    return clean.includes("karachi") || clean === "khi";
+  }
+
+  function ensureOutstationNoticeBox() {
+    let box = document.getElementById("fp-outstation-notice");
+    if (!box && els.checkoutForm) {
+      box = document.createElement("div");
+      box.id = "fp-outstation-notice";
+      box.style.cssText =
+        "display:none;margin:0.65rem 0;padding:0.7rem 0.85rem;border-radius:8px;border:1px solid #d4a338;background:rgba(212,163,56,0.12);font-size:0.84rem;line-height:1.45;";
+
+      const cityInput = document.getElementById("cust-city");
+      if (cityInput && cityInput.parentElement) {
+        cityInput.parentElement.insertAdjacentElement("afterend", box);
+      } else {
+        els.checkoutForm.prepend(box);
+      }
+    }
+    return box;
+  }
+
+  function syncOutstationPolicyUI() {
+    const cityInput = document.getElementById("cust-city");
+    const paymentSelect = document.getElementById("cust-payment");
+    const box = ensureOutstationNoticeBox();
+    if (!cityInput || !box) return;
+
+    const cityVal = cityInput.value.trim();
+    if (!cityVal) {
+      box.style.display = "none";
+      return;
+    }
+
+    const karachi = isKarachiCity(cityVal);
+    if (!karachi) {
+      const waDetailsUrl = getAdvanceDetailsWhatsAppUrl(cityVal);
+      box.style.display = "block";
+      box.innerHTML = `
+        <strong>Outstation Order Notice (${escapeHtml(cityVal)}):</strong><br/>
+        Cash on Delivery (COD) is <strong>Karachi only</strong>. Outstation orders require advance payment — for <strong>EasyPaisa / JazzCash / Bank account details</strong>, message directly on WhatsApp:
+        <a href="${escapeHtml(waDetailsUrl)}" target="_blank" rel="noopener noreferrer" style="color:#d4a338;font-weight:600;text-decoration:underline;">Request Payment Details on WhatsApp</a>
+      `;
+
+      if (paymentSelect) {
+        const currentVal = paymentSelect.value.toLowerCase();
+        if (currentVal.includes("cod") || currentVal.includes("cash on delivery")) {
+          const advanceOpt = [...paymentSelect.options].find((o) =>
+            /advance|easypaisa|easy paisa|jazzcash|jazz cash|bank|transfer|online/i.test(`${o.value} ${o.textContent}`)
+          );
+          if (advanceOpt) {
+            paymentSelect.value = advanceOpt.value;
+          }
+        }
+      }
+    } else {
+      box.style.display = "none";
+    }
+  }
+
   function loadCart() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -120,7 +188,7 @@
     clearTimeout(showToast._timer);
     showToast._timer = setTimeout(() => {
       els.toast.classList.remove("visible");
-    }, 2400);
+    }, 2600);
   }
 
   function injectCatalogSchema() {
@@ -549,12 +617,14 @@
         (${totals.shipping === 0 ? "Free Delivery" : `Includes ${formatMoney(totals.shipping)} delivery`})
       </div>
       <div style="margin-top: 0.25rem; font-size: 0.8rem; color: var(--muted);">
-        COD is available in Karachi only; outstation orders ship via advance payment.
+        COD is available in Karachi only; outstation orders require advance payment via EasyPaisa / JazzCash / Bank (details shared on WhatsApp).
       </div>
     `;
     els.checkoutForm.hidden = false;
     els.orderConfirmedView.hidden = true;
     els.checkoutModal.hidden = false;
+    ensureOutstationNoticeBox();
+    syncOutstationPolicyUI();
   }
 
   function handleCheckoutSubmit(event) {
@@ -564,14 +634,20 @@
     const name = document.getElementById("cust-name").value.trim();
     const phone = document.getElementById("cust-phone").value.trim();
     const city = document.getElementById("cust-city").value.trim();
-    const payment = document.getElementById("cust-payment").value;
+    const paymentSelect = document.getElementById("cust-payment");
+    let payment = paymentSelect ? paymentSelect.value : "";
     const address = document.getElementById("cust-address").value.trim();
     const note = document.getElementById("cust-note").value.trim();
 
-    const isKarachi = city.toLowerCase().includes("karachi");
-    const isCod = payment.toLowerCase().includes("cash on delivery");
-    if (!isKarachi && isCod) {
-      showToast("Note: COD is for Karachi only; advance payment applies outside Karachi.");
+    const karachi = isKarachiCity(city);
+    const wasCodSelected = /cod|cash on delivery/i.test(payment);
+    const waDetailsUrl = getAdvanceDetailsWhatsAppUrl(city);
+
+    if (!karachi) {
+      if (wasCodSelected || !payment) {
+        payment = "Advance Payment Required (EasyPaisa / JazzCash / Bank via WhatsApp)";
+      }
+      showToast(`Outstation (${city}): COD is Karachi only. Advance payment required.`);
     }
 
     const totals = getCartTotals();
@@ -580,6 +656,13 @@
     const itemsText = state.cart
       .map((item) => `• ${item.name} (${item.size}) x${item.qty} = ${formatMoney(item.price * item.qty)}`)
       .join("\n");
+
+    const outstationNoticeLines = !karachi
+      ? [
+          `OUTSTATION NOTICE: COD is Karachi only. Outstation orders require advance payment.`,
+          `Request EasyPaisa / JazzCash / Bank details on WhatsApp: ${waDetailsUrl}`
+        ].join("\n")
+      : null;
 
     const receipt = [
       `NEW PERFUME ORDER — ${cfg.brandName}`,
@@ -591,6 +674,7 @@
       `Delivery: ${totals.shipping === 0 ? "FREE" : formatMoney(totals.shipping)}`,
       `Total Payable: ${formatMoney(totals.total)}`,
       `Payment: ${payment}`,
+      outstationNoticeLines,
       `----------------------------`,
       `Customer: ${name}`,
       `Phone: ${phone}`,
@@ -730,7 +814,7 @@
       renderCart();
     });
 
-    // Checkout Modal
+    // Checkout Modal & Outstation City Policy
     els.proceedCheckoutBtn.addEventListener("click", openCheckout);
     els.closeCheckoutModal.addEventListener("click", () => {
       els.checkoutModal.hidden = true;
@@ -738,6 +822,13 @@
     els.checkoutModal.addEventListener("click", (e) => {
       if (e.target === els.checkoutModal) els.checkoutModal.hidden = true;
     });
+
+    const cityInput = document.getElementById("cust-city");
+    if (cityInput) {
+      cityInput.addEventListener("input", syncOutstationPolicyUI);
+      cityInput.addEventListener("change", syncOutstationPolicyUI);
+    }
+
     els.checkoutForm.addEventListener("submit", handleCheckoutSubmit);
 
     els.copyOrderBtn.addEventListener("click", async () => {
