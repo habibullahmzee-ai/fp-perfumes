@@ -2,6 +2,8 @@
  * ============================================================
  * FRAGRANCE PROMISE (FP) — KARACHI IMPORTED STORE CONFIG
  * ============================================================
+ * Yahan se aap brand name, WhatsApp number, prices, delivery fee,
+ * aur France/Switzerland/Dubai imported catalog asani se edit kar sakte hain.
  */
 
 const FP_STANDARD_VARIANTS = [
@@ -15,18 +17,17 @@ const FP_STANDARD_VARIANTS = [
 window.STORE_CONFIG = {
   brandName: "FRAGRANCE PROMISE",
   brandShort: "FP",
-  siteUrl: "https://fp-perfumes.vercel.app",
   slogan: "We Don't Sell Perfume, We Promise Fragrance.",
   promiseBadge: "12 Ghanta Promise • 100% Imported Oils",
   whatsappNumber: "923333246535",
-  supportEmail: "adnanusha@gmail.com",
+  supportEmail: "orders@fragrancepromise.example",
   instagramHandle: "@fragrancepromise.pk",
   cityOrigin: "Karachi, Pakistan",
   currencySymbol: "Rs.",
   freeDeliveryThreshold: 4000,
   standardDeliveryFee: 250,
 
-  dispatchWindow: "Karachi COD (Same/Next-Day) • Outstation Advance Payment",
+  dispatchWindow: "Karachi Same/Next-Day • Nationwide COD",
   deliveryEta: "Same/Next-Day in Karachi & 2–4 working days across Pakistan",
   returnPolicyDays: 7,
 
@@ -46,7 +47,7 @@ window.STORE_CONFIG = {
       occasion: "Weddings, Evening & Signature Wear",
       image: "assets/images/fp-signature.jpg",
       description:
-        "Our flagship Fragrance Promise Extrait crafted with French & Dubai reserve oils. Deep smoky amberwood layered with warm spices and white florals for 12+ hour lasting in Pakistan.",
+        "Our flagship Fragrance Promise creation crafted with French & Dubai reserve oils. Deep smoky amberwood layered with warm spices and white florals.",
       notes: {
         top: ["Saffron", "Bergamot", "Black Cardamom"],
         heart: ["White Jasmine", "Smoky Woods", "Amber"],
@@ -70,7 +71,7 @@ window.STORE_CONFIG = {
       occasion: "Date Nights, Parties & Evenings",
       image: "assets/images/fp-stronger-with-you.jpg",
       description:
-        "Karachi's viral 'Meetha Wala King' perfume blended from French imported oil at 50% Extrait strength. Rich caramelized toffee, warm cinnamon, and roasted vanilla with Cash on Delivery in Karachi.",
+        "Karachi's viral 'Meetha Wala King' edition blended from French imported oil at 50% strength. Rich caramelized toffee, warm cinnamon, and roasted vanilla.",
       notes: {
         top: ["Pink Pepper", "Juniper", "Violet"],
         heart: ["Toffee", "Cinnamon", "Lavender"],
@@ -94,7 +95,7 @@ window.STORE_CONFIG = {
       occasion: "Formal Events, Jummah & Nights",
       image: "assets/images/fp-oud-wood.jpg",
       description:
-        "Authentic Dubai-sourced smoky oud perfume softened with creamy sandalwood, rosewood, and warm amber. Delivered across Pakistan in our FP luxury box with velvet pouch.",
+        "Authentic Dubai-sourced smoky oud softened with creamy sandalwood, rosewood, and warm amber. Delivered in our FP box with velvet pouch.",
       notes: {
         top: ["Rosewood", "Cardamom", "Pepper"],
         heart: ["Smoky Oud", "Sandalwood", "Vetiver"],
@@ -118,7 +119,7 @@ window.STORE_CONFIG = {
       occasion: "Daily Wear, University & Hangouts",
       image: "assets/images/scent-oud-dark.jpg",
       description:
-        "Karachi's top-requested men's fragrance impression made with pure French oil. Crisp peppery bergamot over magnetic ambroxan and warm woody spice from 05ml tester to 100ml.",
+        "Karachi's top-requested masculine scent made with pure French oil. Crisp peppery bergamot over magnetic ambroxan and warm woody spice.",
       notes: {
         top: ["Calabrian Bergamot", "Nutmeg", "Cardamom"],
         heart: ["Lavender", "Sichuan Pepper", "Elemi"],
@@ -142,7 +143,7 @@ window.STORE_CONFIG = {
       occasion: "Office, Meetings & Weddings",
       image: "assets/images/scent-aventus.jpg",
       description:
-        "Iconic executive men's perfume crafted with high-grade French concentrate. Juicy grilled pineapple and bergamot resting on smoky birch wood and oakmoss.",
+        "The iconic boss fragrance crafted with high-grade French concentrate. Juicy grilled pineapple and bergamot resting on smoky birch wood and oakmoss.",
       notes: {
         top: ["Pineapple", "Blackcurrant", "Bergamot"],
         heart: ["Birch Smoke", "Moroccan Jasmine", "Patchouli"],
@@ -166,7 +167,7 @@ window.STORE_CONFIG = {
       occasion: "Corporate Office & Summer Days",
       image: "assets/images/scent-fresh.jpg",
       description:
-        "Formulated with crisp Swiss imported oil for effortless office and daily elegance in Karachi weather. Bright citrus and fresh ginger dry down into smooth cedar and incense.",
+        "Formulated with crisp Swiss imported oil for effortless everyday elegance. Bright citrus and fresh ginger dry down into smooth cedar and incense.",
       notes: {
         top: ["Grapefruit", "Lemon", "Mint"],
         heart: ["Ginger", "Nutmeg", "Jasmine"],
@@ -190,7 +191,7 @@ window.STORE_CONFIG = {
       occasion: "Weddings, Valima & Luxury Gifting",
       image: "assets/images/hero-perfume.jpg",
       description:
-        "A mesmerizing unisex sweet-amber luxury perfume made from premium French oil. Warm spun saffron and bitter almond glide into glowing ambergris and cedar.",
+        "A mesmerizing sweet-amber aura made from premium French oil. Warm spun saffron and bitter almond glide into glowing ambergris and cedar.",
       notes: {
         top: ["Red Saffron", "Bitter Almond"],
         heart: ["Egyptian Jasmine", "Cedarwood"],
@@ -214,7 +215,7 @@ window.STORE_CONFIG = {
       occasion: "Daily Wear, Jummah & Weddings",
       image: "assets/images/fp-signature.jpg",
       description:
-        "One of Pakistan's all-time favorite signature scents upgraded with high-density French oil so it projects smoothly all day without fading.",
+        "One of Pakistan's all-time favorite signatures upgraded with high-density French oil so it projects smoothly all day without fading.",
       notes: {
         top: ["Bergamot", "Blackcurrant", "Pink Pepper"],
         heart: ["White Amber", "Patchouli", "Rose"],
@@ -238,7 +239,7 @@ window.STORE_CONFIG = {
       occasion: "Shalwar Kameez, Office & Dinners",
       image: "assets/images/fp-oud-wood.jpg",
       description:
-        "Rich Eastern-meets-Western woody spice crafted with smooth Swiss oil. Ideal for Shalwar Kameez, Jummah, and formal evening gatherings in Pakistan.",
+        "Rich Eastern-meets-Western woody spice crafted with smooth Swiss oil. Ideal for traditional wear and formal evening gatherings.",
       notes: {
         top: ["Cardamom", "Mandarin", "Nutmeg"],
         heart: ["Oud Accord", "Rosewood", "Vetiver"],
@@ -286,7 +287,7 @@ window.STORE_CONFIG = {
       occasion: "Evenings, Winter & Coffee Lovers",
       image: "assets/images/fp-stronger-with-you.jpg",
       description:
-        "Rich Arabian roasted coffee perfume meeting spiced cinnamon, sweet dates, and creamy praline. Crafted with concentrated Dubai oil for 12+ hour longevity.",
+        "Rich Arabian roasted coffee meets spiced cinnamon, sweet dates, and creamy praline. Crafted with concentrated Dubai oil for maximum longevity.",
       notes: {
         top: ["Cardamom", "Ginger", "Cinnamon"],
         heart: ["Praline", "Candied Fruits", "White Flowers"],
@@ -358,7 +359,7 @@ window.STORE_CONFIG = {
       occasion: "Jummah, Eid & Family Gatherings",
       image: "assets/images/fp-giftbox.jpg",
       description:
-        "Non-harsh, silky Arabian white oud perfume imported from Dubai. Blended with green cardamom and clean white musk — universally loved across Pakistan.",
+        "Non-harsh, silky Arabian white oud imported from Dubai. Blended with green cardamom and clean white musk — universally loved across Pakistan.",
       notes: {
         top: ["Green Cardamom", "Citrus Peel"],
         heart: ["White Oud", "Cashmere", "Rose"],
@@ -454,7 +455,7 @@ window.STORE_CONFIG = {
       occasion: "University, Brunch & Gift Sets",
       image: "assets/images/scent-floral.jpg",
       description:
-        "Karachi's most popular women's perfume made with authentic Swiss imported oil. Sparkly passionfruit, soft pink peony, and creamy orchid for everyday wear.",
+        "Karachi's most popular women's everyday scent made with authentic Swiss imported oil. Sparkly passionfruit, soft pink peony, and creamy orchid.",
       notes: {
         top: ["Purple Passionfruit", "Grapefruit", "Strawberry"],
         heart: ["Shangri-La Peony", "Jasmine"],
@@ -478,7 +479,7 @@ window.STORE_CONFIG = {
       occasion: "Bridal Gifts, Dinners & Formals",
       image: "assets/images/scent-floral.jpg",
       description:
-        "Timeless Parisian chic women's fragrance crafted from fine French oil. Sparkling citrus opens into lush Turkish rose and sophisticated warm patchouli.",
+        "Timeless Parisian chic crafted from fine French oil. Sparkling citrus opens into lush Turkish rose and sophisticated warm patchouli.",
       notes: {
         top: ["Sicilian Orange", "Bergamot"],
         heart: ["Turkish Rose", "Jasmine"],
@@ -550,7 +551,7 @@ window.STORE_CONFIG = {
       occasion: "Evening Events, Weddings & Parties",
       image: "assets/images/scent-oud-dark.jpg",
       description:
-        "Sweet, confident, and seductive Swiss-oil women's blend combining creamy almond and white tuberose with warm roasted tonka bean and cocoa.",
+        "Sweet, confident, and seductive Swiss-oil blend combining creamy almond and white tuberose with warm roasted tonka bean and cocoa.",
       notes: {
         top: ["Sweet Almond", "Coffee", "Bergamot"],
         heart: ["Jasmine Sambac", "Tuberose"],
