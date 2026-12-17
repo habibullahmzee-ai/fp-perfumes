@@ -114,13 +114,15 @@
   function findProductBySlug(slugParam) {
     const clean = slugify(decodeURIComponent(String(slugParam || "")));
     if (!clean) return null;
-    return (cfg.products || []).find((p) => {
-      return (
-        getProductSlug(p) === clean ||
-        slugify(p.id) === clean ||
-        slugify(p.name) === clean
-      );
-    }) || null;
+    return (
+      (cfg.products || []).find((p) => {
+        return (
+          getProductSlug(p) === clean ||
+          slugify(p.id) === clean ||
+          slugify(p.name) === clean
+        );
+      }) || null
+    );
   }
 
   function setCanonicalUrl(url) {
@@ -579,47 +581,73 @@
     `;
   }
 
-  function openProductModal(productId, options = {}) {
-    const { syncUrl = true } = options;
-    const product = (cfg.products || []).find((p) => p.id === productId);
+  function renderProductModalContent(product) {
     if (!product) return;
     const vIdx = state.selectedVariants[product.id] || 0;
     const variant = product.variants[vIdx] || product.variants[0];
 
     els.productModalBody.innerHTML = `
-      <div>
-        <img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}" />
-      </div>
-      <div>
-        <span class="section-kicker">${escapeHtml(product.concentration)}</span>
-        <h3 id="modal-product-title" style="font-size: 2rem; margin-bottom: 0.25rem;">${escapeHtml(product.name)}</h3>
-        <p style="margin: 0 0 0.75rem; color: var(--muted); font-size: 0.92rem;">${escapeHtml(product.subtitle)}</p>
-        <p style="margin: 0 0 0.85rem; font-size: 0.92rem;">${escapeHtml(product.description)}</p>
-
-        <div class="notes-table">
-          ${product.house ? `<div><strong>Company / House Style:</strong> ${escapeHtml(product.house)}</div>` : ""}
-          ${product.origin ? `<div><strong>Oil Origin:</strong> Imported Grade-A (${escapeHtml(product.origin)})</div>` : ""}
-          <div><strong>Top Notes:</strong> ${escapeHtml(product.notes.top.join(", "))}</div>
-          <div><strong>Heart Notes:</strong> ${escapeHtml(product.notes.heart.join(", "))}</div>
-          <div><strong>Base Notes:</strong> ${escapeHtml(product.notes.base.join(", "))}</div>
-          <div><strong>Longevity:</strong> ${escapeHtml(product.longevity)} (${escapeHtml(product.projection)} projection)</div>
-          <div><strong>Best For:</strong> ${escapeHtml(product.occasion)}</div>
+      <div class="fp-modal-layout">
+        <div class="fp-modal-media">
+          <img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}" />
         </div>
+        <div class="fp-modal-details">
+          <div class="fp-modal-kicker">${escapeHtml(product.concentration || "")}</div>
+          <h3 id="modal-product-title" class="fp-modal-title">${escapeHtml(product.name)}</h3>
+          <p class="fp-modal-subtitle">${escapeHtml(product.subtitle || "")}</p>
+          <p class="fp-modal-desc">${escapeHtml(product.description || "")}</p>
 
-        <div class="price-row">
-          <span class="price-now">${formatMoney(variant.price)} (${escapeHtml(variant.size)})</span>
-          ${variant.compareAt ? `<span class="price-old">${formatMoney(variant.compareAt)}</span>` : ""}
+          <div class="notes-table fp-modal-notes">
+            ${product.house ? `<div><strong>Company / House Style:</strong> ${escapeHtml(product.house)}</div>` : ""}
+            ${product.origin ? `<div><strong>Oil Origin:</strong> Imported Grade-A (${escapeHtml(product.origin)})</div>` : ""}
+            <div><strong>Top Notes:</strong> ${escapeHtml((product.notes?.top || []).join(", "))}</div>
+            <div><strong>Heart Notes:</strong> ${escapeHtml((product.notes?.heart || []).join(", "))}</div>
+            <div><strong>Base Notes:</strong> ${escapeHtml((product.notes?.base || []).join(", "))}</div>
+            <div><strong>Longevity:</strong> ${escapeHtml(product.longevity || "")}${product.projection ? ` (${escapeHtml(product.projection)} projection)` : ""}</div>
+            <div><strong>Best For:</strong> ${escapeHtml(product.occasion || "")}</div>
+          </div>
+
+          <div class="fp-modal-size-block">
+            <div class="fp-modal-size-label">Select Bottle Size</div>
+            <div class="variant-row" role="group" aria-label="Bottle size for ${escapeHtml(product.name)}">
+              ${(product.variants || [])
+                .map(
+                  (v, i) => `
+                <button
+                  type="button"
+                  class="variant-btn ${i === vIdx ? "active" : ""}"
+                  data-action="modal-select-variant"
+                  data-id="${escapeHtml(product.id)}"
+                  data-variant-idx="${i}"
+                >${escapeHtml(v.size)}</button>
+              `
+                )
+                .join("")}
+            </div>
+          </div>
+
+          <div class="price-row fp-modal-price-row">
+            <span class="price-now">${formatMoney(variant.price)} (${escapeHtml(variant.size)})</span>
+            ${variant.compareAt ? `<span class="price-old">${formatMoney(variant.compareAt)}</span>` : ""}
+          </div>
+
+          <button
+            type="button"
+            class="btn btn-primary btn-full fp-modal-add-btn"
+            data-action="add-from-modal"
+            data-id="${escapeHtml(product.id)}"
+          >Add ${escapeHtml(variant.size)} to Bag</button>
         </div>
-
-        <button
-          type="button"
-          class="btn btn-primary btn-full"
-          data-action="add-from-modal"
-          data-id="${escapeHtml(product.id)}"
-        >Add ${escapeHtml(variant.size)} to Bag</button>
       </div>
     `;
+  }
 
+  function openProductModal(productId, options = {}) {
+    const { syncUrl = true } = options;
+    const product = (cfg.products || []).find((p) => p.id === productId);
+    if (!product) return;
+
+    renderProductModalContent(product);
     els.productModal.hidden = false;
     syncSeoForProduct(product);
     if (syncUrl) {
@@ -933,7 +961,22 @@
       closeProductModal();
     });
     els.productModal.addEventListener("click", (e) => {
-      if (e.target === els.productModal) closeProductModal();
+      if (e.target === els.productModal) {
+        closeProductModal();
+        return;
+      }
+
+      const sizeBtn = e.target.closest('[data-action="modal-select-variant"]');
+      if (sizeBtn) {
+        const pid = sizeBtn.dataset.id;
+        const idx = Number(sizeBtn.dataset.variantIdx);
+        state.selectedVariants[pid] = idx;
+        renderProducts();
+        const product = (cfg.products || []).find((p) => p.id === pid);
+        if (product) renderProductModalContent(product);
+        return;
+      }
+
       const addBtn = e.target.closest('[data-action="add-from-modal"]');
       if (addBtn) {
         addToCart(addBtn.dataset.id);
@@ -1034,7 +1077,7 @@
   bindEvents();
   openProductFromUrl();
 
-  // Fit all 5 size buttons (05ml to 100ml) cleanly inside product cards
+  // Fit all 5 size buttons (05ml to 100ml) cleanly inside product cards & keep modal clean
   const variantFixStyle = document.createElement("style");
   variantFixStyle.textContent = `
     .product-card { min-width: 0; }
@@ -1050,6 +1093,75 @@
       font-size: 0.76rem;
       white-space: nowrap;
     }
+    .fp-modal-layout {
+      display: grid;
+      grid-template-columns: minmax(190px, 240px) minmax(0, 1fr);
+      gap: 1.1rem;
+      align-items: start;
+    }
+    .fp-modal-media img {
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+    }
+    .fp-modal-details {
+      min-width: 0;
+    }
+    .fp-modal-kicker {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      opacity: 0.8;
+      margin-bottom: 0.2rem;
+    }
+    .fp-modal-title {
+      font-size: 1.35rem;
+      line-height: 1.25;
+      margin: 0 0 0.25rem;
+      word-break: break-word;
+    }
+    .fp-modal-subtitle {
+      font-size: 0.85rem;
+      line-height: 1.4;
+      margin: 0 0 0.55rem;
+      opacity: 0.85;
+    }
+    .fp-modal-desc {
+      font-size: 0.84rem;
+      line-height: 1.45;
+      margin: 0 0 0.65rem;
+    }
+    .fp-modal-notes {
+      font-size: 0.8rem;
+      line-height: 1.45;
+      margin-bottom: 0.75rem;
+    }
+    .fp-modal-size-block {
+      margin-bottom: 0.75rem;
+    }
+    .fp-modal-size-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+    .fp-modal-price-row {
+      margin-bottom: 0.75rem;
+    }
+    .fp-modal-price-row .price-now {
+      font-size: 1.05rem;
+    }
+    @media (max-width: 640px) {
+      .fp-modal-layout {
+        grid-template-columns: 1fr;
+        gap: 0.85rem;
+      }
+      .fp-modal-media img {
+        max-height: 210px;
+      }
+    }
   `;
   document.head.appendChild(variantFixStyle);
 })();
+
