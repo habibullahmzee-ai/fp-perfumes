@@ -18,8 +18,10 @@
     }
   };
 
+  const productsList = Array.isArray(cfg.products) ? cfg.products : [];
+
   // Initialize default variant selection (first size) for each product
-  (cfg.products || []).forEach((p) => {
+  productsList.forEach((p) => {
     state.selectedVariants[p.id] = 0;
   });
 
@@ -115,7 +117,7 @@
     const clean = slugify(decodeURIComponent(String(slugParam || "")));
     if (!clean) return null;
     return (
-      (cfg.products || []).find((p) => {
+      productsList.find((p) => {
         return (
           getProductSlug(p) === clean ||
           slugify(p.id) === clean ||
@@ -191,11 +193,11 @@
   }
 
   function formatMoney(amount) {
-    return `${cfg.currencySymbol} ${Number(amount).toLocaleString("en-US")}`;
+    return `${cfg.currencySymbol || "Rs."} ${Number(amount || 0).toLocaleString("en-US")}`;
   }
 
   function escapeHtml(str) {
-    return String(str)
+    return String(str ?? "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
@@ -295,6 +297,7 @@
   }
 
   function showToast(message) {
+    if (!els.toast) return;
     els.toast.textContent = message;
     els.toast.classList.add("visible");
     clearTimeout(showToast._timer);
@@ -304,15 +307,15 @@
   }
 
   function injectCatalogSchema() {
-    if (!Array.isArray(cfg.products) || !cfg.products.length) return;
+    if (!productsList.length) return;
     const baseUrl = getBaseUrl();
 
     const schemaPayload = {
       "@context": "https://schema.org",
       "@type": "ItemList",
-      "name": `${cfg.brandName} Perfume Collection`,
-      "numberOfItems": cfg.products.length,
-      "itemListElement": cfg.products.slice(0, 22).map((p, idx) => {
+      "name": `${cfg.brandName || "FRAGRANCE PROMISE"} Perfume Collection`,
+      "numberOfItems": productsList.length,
+      "itemListElement": productsList.slice(0, 22).map((p, idx) => {
         const prices = (p.variants || []).map((v) => Number(v.price)).filter((n) => !Number.isNaN(n));
         const minPrice = prices.length ? Math.min(...prices) : 350;
         const maxPrice = prices.length ? Math.max(...prices) : 5000;
@@ -325,13 +328,13 @@
           "position": idx + 1,
           "item": {
             "@type": "Product",
-            "name": `${p.name} — ${cfg.brandName}`,
+            "name": `${p.name} — ${cfg.brandName || "FRAGRANCE PROMISE"}`,
             "description": p.description || p.subtitle,
             "image": imgUrl,
             "sku": p.id,
             "brand": {
               "@type": "Brand",
-              "name": p.house || cfg.brandName
+              "name": p.house || cfg.brandName || "FRAGRANCE PROMISE"
             },
             "offers": {
               "@type": "AggregateOffer",
@@ -358,51 +361,61 @@
   }
 
   function hydrateBrandMeta() {
-    document.title = `${cfg.brandName} (${cfg.brandShort || "FP"}) — ${cfg.slogan || ""}`;
+    document.title = `${cfg.brandName || "FRAGRANCE PROMISE"} (${cfg.brandShort || "FP"}) — ${cfg.slogan || ""}`;
     defaultPageTitle = document.title;
     const descEl = document.querySelector('meta[name="description"]');
     if (descEl) defaultMetaDescription = descEl.getAttribute("content") || "";
     setCanonicalUrl(`${getBaseUrl()}/`);
 
-    els.brandNav.textContent = cfg.brandName;
+    if (els.brandNav && cfg.brandName) els.brandNav.textContent = cfg.brandName;
     if (els.brandSloganNav && cfg.slogan) els.brandSloganNav.textContent = cfg.slogan;
-    els.brandFooter.textContent = cfg.brandName;
-    els.brandCopy.textContent = cfg.brandName;
-    els.freeShipLabel.textContent = formatMoney(cfg.freeDeliveryThreshold);
-    els.inlineFreeShip.textContent = formatMoney(cfg.freeDeliveryThreshold);
-    els.dispatchLabel.textContent = cfg.dispatchWindow;
-    els.originCityLabel.textContent = cfg.cityOrigin;
-    els.faqDeliveryText.textContent = `${cfg.dispatchWindow}. Standard delivery takes ${cfg.deliveryEta}.`;
-    els.footerInstagram.textContent = `Instagram: ${cfg.instagramHandle}`;
-    els.footerEmail.textContent = `Email: ${cfg.supportEmail}`;
-    els.footerCity.textContent = `Studio: ${cfg.cityOrigin}`;
-    els.currentYear.textContent = String(new Date().getFullYear());
+    if (els.brandFooter && cfg.brandName) els.brandFooter.textContent = cfg.brandName;
+    if (els.brandCopy && cfg.brandName) els.brandCopy.textContent = cfg.brandName;
+    if (els.freeShipLabel) els.freeShipLabel.textContent = formatMoney(cfg.freeDeliveryThreshold);
+    if (els.inlineFreeShip) els.inlineFreeShip.textContent = formatMoney(cfg.freeDeliveryThreshold);
+    if (els.dispatchLabel && cfg.dispatchWindow) els.dispatchLabel.textContent = cfg.dispatchWindow;
+    if (els.originCityLabel && cfg.cityOrigin) els.originCityLabel.textContent = cfg.cityOrigin;
+    if (els.faqDeliveryText && cfg.dispatchWindow && cfg.deliveryEta) {
+      els.faqDeliveryText.textContent = `${cfg.dispatchWindow}. Standard delivery takes ${cfg.deliveryEta}.`;
+    }
+    if (els.footerInstagram && cfg.instagramHandle) els.footerInstagram.textContent = `Instagram: ${cfg.instagramHandle}`;
+    if (els.footerEmail && cfg.supportEmail) els.footerEmail.textContent = `Email: ${cfg.supportEmail}`;
+    if (els.footerCity && cfg.cityOrigin) els.footerCity.textContent = `Studio: ${cfg.cityOrigin}`;
+    if (els.currentYear) els.currentYear.textContent = String(new Date().getFullYear());
 
-    const helloMsg = `Assalam-o-Alaikum ${cfg.brandName}, I want to ask about your perfumes.`;
+    const helloMsg = `Assalam-o-Alaikum ${cfg.brandName || "FP Perfumes"}, I want to ask about your perfumes.`;
     const waHref = buildWhatsAppUrl(helloMsg);
-    els.headerWaBtn.href = waHref;
-    els.footerWaLink.href = waHref;
+    if (els.headerWaBtn) els.headerWaBtn.href = waHref;
+    if (els.footerWaLink) els.footerWaLink.href = waHref;
   }
 
   function populateCompanyFilter() {
     if (!els.companyFilter) return;
-    const houses = [...new Set((cfg.products || []).map((p) => p.house).filter(Boolean))];
+    const houses = [...new Set(productsList.map((p) => p.house).filter(Boolean))];
     els.companyFilter.innerHTML = [
-      `<option value="all">All Companies (${cfg.products.length})</option>`,
+      `<option value="all">All Companies (${productsList.length})</option>`,
       ...houses.map((h) => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`)
     ].join("");
   }
 
   function getFilteredProducts() {
     const query = state.search.trim().toLowerCase();
-    return (cfg.products || []).filter((p) => {
+    return productsList.filter((p) => {
       const catOk = state.category === "all" || p.category === state.category;
       const famOk = state.family === "all" || p.scentFamily === state.family;
       const origOk = state.origin === "all" || p.origin === state.origin;
       const houseOk = state.house === "all" || p.house === state.house;
       const searchOk =
         !query ||
-        [p.name, p.house, p.subtitle, p.origin, ...(p.notes?.top || []), ...(p.notes?.heart || []), ...(p.notes?.base || [])]
+        [
+          p.name,
+          p.house,
+          p.subtitle,
+          p.origin,
+          ...(p.notes?.top || []),
+          ...(p.notes?.heart || []),
+          ...(p.notes?.base || [])
+        ]
           .filter(Boolean)
           .join(" ")
           .toLowerCase()
@@ -412,9 +425,10 @@
   }
 
   function renderProducts() {
+    if (!els.productGrid) return;
     const list = getFilteredProducts();
     if (els.catalogCount) {
-      els.catalogCount.textContent = `${list.length} of ${cfg.products.length} scents`;
+      els.catalogCount.textContent = `${list.length} of ${productsList.length} scents`;
     }
     if (!list.length) {
       els.productGrid.innerHTML = `
@@ -427,9 +441,14 @@
 
     els.productGrid.innerHTML = list
       .map((p) => {
+        const variants = Array.isArray(p.variants) && p.variants.length ? p.variants : [{ size: "50ml", price: 3500, compareAt: null }];
         const vIdx = state.selectedVariants[p.id] || 0;
-        const variant = p.variants[vIdx] || p.variants[0];
-        const previewNotes = [...p.notes.top.slice(0, 1), ...p.notes.heart.slice(0, 1), ...p.notes.base.slice(0, 1)];
+        const variant = variants[vIdx] || variants[0];
+        const previewNotes = [
+          ...(p.notes?.top || []).slice(0, 1),
+          ...(p.notes?.heart || []).slice(0, 1),
+          ...(p.notes?.base || []).slice(0, 1)
+        ];
         const productHref = getProductRelativeUrl(p);
 
         return `
@@ -441,12 +460,12 @@
             </div>
             <div class="product-body">
               <div class="product-badges-row">
-                <span class="product-badge">${escapeHtml(p.badge)}</span>
+                <span class="product-badge">${escapeHtml(p.badge || "")}</span>
                 ${p.origin ? `<span class="origin-badge">${escapeHtml(p.origin)} Oil</span>` : ""}
               </div>
               <div class="product-meta-top">
-                <span>${escapeHtml(p.concentration)}</span>
-                <span class="stock-dot">● ${escapeHtml(p.stockStatus)}</span>
+                <span>${escapeHtml(p.concentration || "")}</span>
+                <span class="stock-dot">● ${escapeHtml(p.stockStatus || "In Stock")}</span>
               </div>
               ${p.house ? `<div class="product-house">House Style: ${escapeHtml(p.house)}</div>` : ""}
               <h3 class="product-title">
@@ -454,14 +473,14 @@
                   ${escapeHtml(p.name)}
                 </a>
               </h3>
-              <p class="product-subtitle">${escapeHtml(p.subtitle)}</p>
+              <p class="product-subtitle">${escapeHtml(p.subtitle || "")}</p>
 
               <div class="notes-chips">
                 ${previewNotes.map((n) => `<span class="note-chip">${escapeHtml(n)}</span>`).join("")}
               </div>
 
               <div class="variant-row" role="group" aria-label="Bottle size for ${escapeHtml(p.name)}">
-                ${p.variants
+                ${variants
                   .map(
                     (v, i) => `
                   <button
@@ -504,6 +523,7 @@
   }
 
   function renderReviews() {
+    if (!els.reviewsGrid) return;
     els.reviewsGrid.innerHTML = (cfg.reviews || [])
       .map(
         (r) => `
@@ -537,11 +557,12 @@
   }
 
   function renderQuizRecommendation() {
-    const ranked = [...(cfg.products || [])].sort((a, b) => scoreProductForQuiz(b) - scoreProductForQuiz(a));
+    if (!els.quizResult || !productsList.length) return;
+    const ranked = [...productsList].sort((a, b) => scoreProductForQuiz(b) - scoreProductForQuiz(a));
     const best = ranked[0];
     if (!best) return;
 
-    const firstVariant = best.variants[0];
+    const firstVariant = (best.variants && best.variants[0]) || { size: "50ml", price: 3500 };
     els.quizResult.innerHTML = `
       <div>
         <span class="section-kicker">Your Recommended Match</span>
@@ -549,14 +570,14 @@
           <img src="${escapeHtml(best.image)}" alt="${escapeHtml(best.name)}" />
           <div>
             <h3 style="font-size: 1.55rem;">${escapeHtml(best.name)}</h3>
-            <p style="margin: 0.2rem 0; font-size: 0.86rem; color: var(--muted);">${escapeHtml(best.subtitle)}</p>
+            <p style="margin: 0.2rem 0; font-size: 0.86rem; color: var(--muted);">${escapeHtml(best.subtitle || "")}</p>
             <p style="margin: 0; font-size: 0.8rem; font-weight: 600; color: var(--accent-dark);">
-              ${escapeHtml(best.concentration)} • ${escapeHtml(best.longevity)}
+              ${escapeHtml(best.concentration || "")} • ${escapeHtml(best.longevity || "")}
             </p>
           </div>
         </div>
         <p style="margin: 0.85rem 0 0; font-size: 0.88rem; color: var(--muted);">
-          ${escapeHtml(best.description)}
+          ${escapeHtml(best.description || "")}
         </p>
       </div>
       <div style="display: grid; gap: 0.5rem;">
@@ -582,9 +603,10 @@
   }
 
   function renderProductModalContent(product) {
-    if (!product) return;
+    if (!product || !els.productModalBody) return;
+    const variants = Array.isArray(product.variants) && product.variants.length ? product.variants : [{ size: "50ml", price: 3500, compareAt: null }];
     const vIdx = state.selectedVariants[product.id] || 0;
-    const variant = product.variants[vIdx] || product.variants[0];
+    const variant = variants[vIdx] || variants[0];
 
     els.productModalBody.innerHTML = `
       <div>
@@ -592,7 +614,7 @@
         <div style="margin-top: 0.85rem;">
           <div style="font-size: 0.82rem; font-weight: 600; margin-bottom: 0.35rem;">Bottle Size:</div>
           <div class="variant-row" role="group" aria-label="Bottle size for ${escapeHtml(product.name)}">
-            ${(product.variants || [])
+            ${variants
               .map(
                 (v, i) => `
               <button
@@ -621,19 +643,19 @@
         >Add ${escapeHtml(variant.size)} to Bag</button>
       </div>
       <div>
-        <span class="section-kicker">${escapeHtml(product.concentration)}</span>
+        <span class="section-kicker">${escapeHtml(product.concentration || "")}</span>
         <h3 id="modal-product-title" style="font-size: 1.85rem; margin-bottom: 0.25rem;">${escapeHtml(product.name)}</h3>
-        <p style="margin: 0 0 0.75rem; color: var(--muted); font-size: 0.92rem;">${escapeHtml(product.subtitle)}</p>
-        <p style="margin: 0 0 0.85rem; font-size: 0.92rem;">${escapeHtml(product.description)}</p>
+        <p style="margin: 0 0 0.75rem; color: var(--muted); font-size: 0.92rem;">${escapeHtml(product.subtitle || "")}</p>
+        <p style="margin: 0 0 0.85rem; font-size: 0.92rem;">${escapeHtml(product.description || "")}</p>
 
         <div class="notes-table">
           ${product.house ? `<div><strong>Company / House Style:</strong> ${escapeHtml(product.house)}</div>` : ""}
           ${product.origin ? `<div><strong>Oil Origin:</strong> Imported Grade-A (${escapeHtml(product.origin)})</div>` : ""}
-          <div><strong>Top Notes:</strong> ${escapeHtml(product.notes.top.join(", "))}</div>
-          <div><strong>Heart Notes:</strong> ${escapeHtml(product.notes.heart.join(", "))}</div>
-          <div><strong>Base Notes:</strong> ${escapeHtml(product.notes.base.join(", "))}</div>
-          <div><strong>Longevity:</strong> ${escapeHtml(product.longevity)} (${escapeHtml(product.projection)} projection)</div>
-          <div><strong>Best For:</strong> ${escapeHtml(product.occasion)}</div>
+          <div><strong>Top Notes:</strong> ${escapeHtml((product.notes?.top || []).join(", "))}</div>
+          <div><strong>Heart Notes:</strong> ${escapeHtml((product.notes?.heart || []).join(", "))}</div>
+          <div><strong>Base Notes:</strong> ${escapeHtml((product.notes?.base || []).join(", "))}</div>
+          <div><strong>Longevity:</strong> ${escapeHtml(product.longevity || "")}${product.projection ? ` (${escapeHtml(product.projection)} projection)` : ""}</div>
+          <div><strong>Best For:</strong> ${escapeHtml(product.occasion || "")}</div>
         </div>
       </div>
     `;
@@ -641,8 +663,8 @@
 
   function openProductModal(productId, options = {}) {
     const { syncUrl = true } = options;
-    const product = (cfg.products || []).find((p) => p.id === productId);
-    if (!product) return;
+    const product = productsList.find((p) => p.id === productId);
+    if (!product || !els.productModal) return;
 
     renderProductModalContent(product);
     els.productModal.hidden = false;
@@ -654,7 +676,7 @@
 
   function closeProductModal(options = {}) {
     const { syncUrl = true } = options;
-    els.productModal.hidden = true;
+    if (els.productModal) els.productModal.hidden = true;
     syncSeoForProduct(null);
     if (syncUrl) {
       updateProductQueryParam(null);
@@ -676,10 +698,11 @@
   }
 
   function addToCart(productId, variantIndex) {
-    const product = (cfg.products || []).find((p) => p.id === productId);
+    const product = productsList.find((p) => p.id === productId);
     if (!product) return;
+    const variants = Array.isArray(product.variants) && product.variants.length ? product.variants : [{ size: "50ml", price: 3500 }];
     const idx = typeof variantIndex === "number" ? variantIndex : state.selectedVariants[productId] || 0;
-    const variant = product.variants[idx] || product.variants[0];
+    const variant = variants[idx] || variants[0];
     const key = `${product.id}__${variant.size}`;
 
     const existing = state.cart.find((item) => item.key === key);
@@ -704,7 +727,9 @@
 
   function getCartTotals() {
     const subtotal = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-    const shipping = subtotal === 0 || subtotal >= cfg.freeDeliveryThreshold ? 0 : cfg.standardDeliveryFee;
+    const threshold = Number(cfg.freeDeliveryThreshold || 4000);
+    const fee = Number(cfg.standardDeliveryFee || 250);
+    const shipping = subtotal === 0 || subtotal >= threshold ? 0 : fee;
     return {
       subtotal,
       shipping,
@@ -715,16 +740,21 @@
 
   function renderCart() {
     const totals = getCartTotals();
-    els.cartCount.textContent = String(totals.count);
+    if (els.cartCount) els.cartCount.textContent = String(totals.count);
 
-    if (totals.subtotal === 0) {
-      els.freeShipBanner.textContent = `Free delivery unlocked on orders over ${formatMoney(cfg.freeDeliveryThreshold)}`;
-    } else if (totals.subtotal >= cfg.freeDeliveryThreshold) {
-      els.freeShipBanner.textContent = "Unlocked: FREE delivery on your order!";
-    } else {
-      const remaining = cfg.freeDeliveryThreshold - totals.subtotal;
-      els.freeShipBanner.textContent = `Add ${formatMoney(remaining)} more to unlock FREE delivery`;
+    if (els.freeShipBanner) {
+      const threshold = Number(cfg.freeDeliveryThreshold || 4000);
+      if (totals.subtotal === 0) {
+        els.freeShipBanner.textContent = `Free delivery unlocked on orders over ${formatMoney(threshold)}`;
+      } else if (totals.subtotal >= threshold) {
+        els.freeShipBanner.textContent = "Unlocked: FREE delivery on your order!";
+      } else {
+        const remaining = threshold - totals.subtotal;
+        els.freeShipBanner.textContent = `Add ${formatMoney(remaining)} more to unlock FREE delivery`;
+      }
     }
+
+    if (!els.cartItemsList || !els.cartFooter) return;
 
     if (!state.cart.length) {
       els.cartItemsList.innerHTML = `
@@ -765,18 +795,18 @@
       )
       .join("");
 
-    els.cartSubtotal.textContent = formatMoney(totals.subtotal);
-    els.cartShipping.textContent = totals.shipping === 0 ? "FREE" : formatMoney(totals.shipping);
-    els.cartTotal.textContent = formatMoney(totals.total);
+    if (els.cartSubtotal) els.cartSubtotal.textContent = formatMoney(totals.subtotal);
+    if (els.cartShipping) els.cartShipping.textContent = totals.shipping === 0 ? "FREE" : formatMoney(totals.shipping);
+    if (els.cartTotal) els.cartTotal.textContent = formatMoney(totals.total);
   }
 
   function openCart() {
     renderCart();
-    els.cartBackdrop.hidden = false;
+    if (els.cartBackdrop) els.cartBackdrop.hidden = false;
   }
 
   function closeCart() {
-    els.cartBackdrop.hidden = true;
+    if (els.cartBackdrop) els.cartBackdrop.hidden = true;
   }
 
   function openCheckout() {
@@ -787,19 +817,21 @@
     closeCart();
     const totals = getCartTotals();
     const itemLines = state.cart.map((i) => `${i.qty}x ${i.name} (${i.size})`).join(", ");
-    els.checkoutMiniSummary.innerHTML = `
-      <div><strong>Items:</strong> ${escapeHtml(itemLines)}</div>
-      <div style="margin-top: 0.25rem;">
-        <strong>Payable Total:</strong> ${formatMoney(totals.total)}
-        (${totals.shipping === 0 ? "Free Delivery" : `Includes ${formatMoney(totals.shipping)} delivery`})
-      </div>
-      <div style="margin-top: 0.25rem; font-size: 0.8rem; color: var(--muted);">
-        COD is available in Karachi only; outstation orders require advance payment via EasyPaisa / JazzCash / Bank (details shared on WhatsApp).
-      </div>
-    `;
-    els.checkoutForm.hidden = false;
-    els.orderConfirmedView.hidden = true;
-    els.checkoutModal.hidden = false;
+    if (els.checkoutMiniSummary) {
+      els.checkoutMiniSummary.innerHTML = `
+        <div><strong>Items:</strong> ${escapeHtml(itemLines)}</div>
+        <div style="margin-top: 0.25rem;">
+          <strong>Payable Total:</strong> ${formatMoney(totals.total)}
+          (${totals.shipping === 0 ? "Free Delivery" : `Includes ${formatMoney(totals.shipping)} delivery`})
+        </div>
+        <div style="margin-top: 0.25rem; font-size: 0.8rem; color: var(--muted);">
+          COD is available in Karachi only; outstation orders require advance payment via EasyPaisa / JazzCash / Bank (details shared on WhatsApp).
+        </div>
+      `;
+    }
+    if (els.checkoutForm) els.checkoutForm.hidden = false;
+    if (els.orderConfirmedView) els.orderConfirmedView.hidden = true;
+    if (els.checkoutModal) els.checkoutModal.hidden = false;
     ensureOutstationNoticeBox();
     syncOutstationPolicyUI();
   }
@@ -808,13 +840,13 @@
     event.preventDefault();
     if (!state.cart.length) return;
 
-    const name = document.getElementById("cust-name").value.trim();
-    const phone = document.getElementById("cust-phone").value.trim();
-    const city = document.getElementById("cust-city").value.trim();
+    const name = document.getElementById("cust-name")?.value.trim() || "";
+    const phone = document.getElementById("cust-phone")?.value.trim() || "";
+    const city = document.getElementById("cust-city")?.value.trim() || "";
     const paymentSelect = document.getElementById("cust-payment");
     let payment = paymentSelect ? paymentSelect.value : "";
-    const address = document.getElementById("cust-address").value.trim();
-    const note = document.getElementById("cust-note").value.trim();
+    const address = document.getElementById("cust-address")?.value.trim() || "";
+    const note = document.getElementById("cust-note")?.value.trim() || "";
 
     const karachi = isKarachiCity(city);
     const wasCodSelected = /cod|cash on delivery/i.test(payment);
@@ -842,7 +874,7 @@
       : null;
 
     const receipt = [
-      `NEW PERFUME ORDER — ${cfg.brandName}`,
+      `NEW PERFUME ORDER — ${cfg.brandName || "FRAGRANCE PROMISE"}`,
       `Order ID: ${orderId}`,
       `----------------------------`,
       itemsText,
@@ -862,9 +894,9 @@
       .filter(Boolean)
       .join("\n");
 
-    els.confirmedOrderId.textContent = orderId;
-    els.orderReceiptBox.textContent = receipt;
-    els.whatsappSendOrderBtn.href = buildWhatsAppUrl(receipt);
+    if (els.confirmedOrderId) els.confirmedOrderId.textContent = orderId;
+    if (els.orderReceiptBox) els.orderReceiptBox.textContent = receipt;
+    if (els.whatsappSendOrderBtn) els.whatsappSendOrderBtn.href = buildWhatsAppUrl(receipt);
 
     // Save order summary & clear cart
     try {
@@ -876,11 +908,22 @@
     saveCart();
     renderCart();
 
-    els.checkoutForm.hidden = true;
-    els.orderConfirmedView.hidden = false;
+    if (els.checkoutForm) els.checkoutForm.hidden = true;
+    if (els.orderConfirmedView) els.orderConfirmedView.hidden = false;
   }
 
   function bindEvents() {
+    // Ensure Collection nav link smoothly scrolls to #collection even if query params exist
+    document.querySelectorAll('a[href="#collection"]').forEach((link) => {
+      link.addEventListener("click", (e) => {
+        const target = document.getElementById("collection");
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
     // Filter buttons
     document.querySelectorAll(".filter-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -913,184 +956,82 @@
     }
 
     // Product grid delegation
-    els.productGrid.addEventListener("click", (e) => {
-      const target = e.target.closest("[data-action]");
-      if (!target) return;
-      const { action, id, variantIdx } = target.dataset;
+    if (els.productGrid) {
+      els.productGrid.addEventListener("click", (e) => {
+        const target = e.target.closest("[data-action]");
+        if (!target) return;
+        const { action, id, variantIdx } = target.dataset;
 
-      if (action === "select-variant") {
-        state.selectedVariants[id] = Number(variantIdx);
-        renderProducts();
-      } else if (action === "add-to-cart") {
-        addToCart(id);
-      } else if (action === "open-details") {
-        e.preventDefault();
-        openProductModal(id);
-      }
-    });
+        if (action === "select-variant") {
+          state.selectedVariants[id] = Number(variantIdx);
+          renderProducts();
+        } else if (action === "add-to-cart") {
+          addToCart(id);
+        } else if (action === "open-details") {
+          e.preventDefault();
+          openProductModal(id);
+        }
+      });
+    }
 
     // Quiz delegation
-    els.quizCard.addEventListener("click", (e) => {
-      const optBtn = e.target.closest(".quiz-opt");
-      if (optBtn) {
-        const group = optBtn.closest("[data-quiz-key]");
-        const key = group.dataset.quizKey;
-        state.quiz[key] = optBtn.dataset.value;
-        group.querySelectorAll(".quiz-opt").forEach((b) => b.classList.remove("active"));
-        optBtn.classList.add("active");
-        renderQuizRecommendation();
-        return;
-      }
-
-      const actionBtn = e.target.closest("[data-action]");
-      if (!actionBtn) return;
-      if (actionBtn.dataset.action === "add-quiz-match") {
-        addToCart(actionBtn.dataset.id, 0);
-        openCart();
-      } else if (actionBtn.dataset.action === "open-details") {
-        e.preventDefault();
-        openProductModal(actionBtn.dataset.id);
-      }
-    });
-
-    // Product Modal actions
-    els.closeProductModal.addEventListener("click", () => {
-      closeProductModal();
-    });
-    els.productModal.addEventListener("click", (e) => {
-      if (e.target === els.productModal) {
-        closeProductModal();
-        return;
-      }
-
-      const sizeBtn = e.target.closest('[data-action="modal-select-variant"]');
-      if (sizeBtn) {
-        const pid = sizeBtn.dataset.id;
-        const idx = Number(sizeBtn.dataset.variantIdx);
-        state.selectedVariants[pid] = idx;
-        renderProducts();
-        const product = (cfg.products || []).find((p) => p.id === pid);
-        if (product) renderProductModalContent(product);
-        return;
-      }
-
-      const addBtn = e.target.closest('[data-action="add-from-modal"]');
-      if (addBtn) {
-        addToCart(addBtn.dataset.id);
-        closeProductModal();
-        openCart();
-      }
-    });
-
-    // Browser Back/Forward support for ?perfume=slug
-    window.addEventListener("popstate", () => {
-      const params = new URLSearchParams(window.location.search);
-      const slug = params.get("perfume");
-      if (slug) {
-        const product = findProductBySlug(slug);
-        if (product) {
-          openProductModal(product.id, { syncUrl: false });
+    if (els.quizCard) {
+      els.quizCard.addEventListener("click", (e) => {
+        const optBtn = e.target.closest(".quiz-opt");
+        if (optBtn) {
+          const group = optBtn.closest("[data-quiz-key]");
+          const key = group.dataset.quizKey;
+          state.quiz[key] = optBtn.dataset.value;
+          group.querySelectorAll(".quiz-opt").forEach((b) => b.classList.remove("active"));
+          optBtn.classList.add("active");
+          renderQuizRecommendation();
           return;
         }
-      }
-      if (!els.productModal.hidden) {
-        closeProductModal({ syncUrl: false });
-      } else {
-        syncSeoForProduct(null);
-      }
-    });
 
-    // Cart Drawer actions
-    els.openCartBtn.addEventListener("click", openCart);
-    els.closeCartBtn.addEventListener("click", closeCart);
-    els.cartBackdrop.addEventListener("click", (e) => {
-      if (e.target === els.cartBackdrop) closeCart();
-    });
-
-    els.cartItemsList.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-action]");
-      if (!btn) return;
-      const { action, key } = btn.dataset;
-      const item = state.cart.find((i) => i.key === key);
-      if (!item) return;
-
-      if (action === "qty-inc") item.qty += 1;
-      if (action === "qty-dec") {
-        item.qty -= 1;
-        if (item.qty <= 0) state.cart = state.cart.filter((i) => i.key !== key);
-      }
-      if (action === "remove-item") {
-        state.cart = state.cart.filter((i) => i.key !== key);
-      }
-      saveCart();
-      renderCart();
-    });
-
-    // Checkout Modal & Outstation City Policy
-    els.proceedCheckoutBtn.addEventListener("click", openCheckout);
-    els.closeCheckoutModal.addEventListener("click", () => {
-      els.checkoutModal.hidden = true;
-    });
-    els.checkoutModal.addEventListener("click", (e) => {
-      if (e.target === els.checkoutModal) els.checkoutModal.hidden = true;
-    });
-
-    const cityInput = document.getElementById("cust-city");
-    if (cityInput) {
-      cityInput.addEventListener("input", syncOutstationPolicyUI);
-      cityInput.addEventListener("change", syncOutstationPolicyUI);
-    }
-
-    els.checkoutForm.addEventListener("submit", handleCheckoutSubmit);
-
-    els.copyOrderBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(els.orderReceiptBox.textContent);
-        showToast("Order summary copied to clipboard!");
-      } catch {
-        showToast("Please select and copy the order box manually");
-      }
-    });
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        if (!els.productModal.hidden) {
-          closeProductModal();
+        const actionBtn = e.target.closest("[data-action]");
+        if (!actionBtn) return;
+        if (actionBtn.dataset.action === "add-quiz-match") {
+          addToCart(actionBtn.dataset.id, 0);
+          openCart();
+        } else if (actionBtn.dataset.action === "open-details") {
+          e.preventDefault();
+          openProductModal(actionBtn.dataset.id);
         }
-        els.checkoutModal.hidden = true;
-        closeCart();
-      }
-    });
-  }
-
-  // Boot
-  hydrateBrandMeta();
-  injectCatalogSchema();
-  populateCompanyFilter();
-  renderProducts();
-  renderReviews();
-  renderQuizRecommendation();
-  renderCart();
-  bindEvents();
-  openProductFromUrl();
-
-  // Fit all 5 size buttons (05ml to 100ml) cleanly inside product cards
-  const variantFixStyle = document.createElement("style");
-  variantFixStyle.textContent = `
-    .product-card { min-width: 0; }
-    .variant-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.35rem;
+      });
     }
-    .variant-btn {
-      flex: 1 1 auto;
-      min-width: 0;
-      padding: 0.38rem 0.45rem;
-      font-size: 0.76rem;
-      white-space: nowrap;
-    }
-  `;
-  document.head.appendChild(variantFixStyle);
-})();
 
+    // Product Modal actions
+    if (els.closeProductModal) {
+      els.closeProductModal.addEventListener("click", () => {
+        closeProductModal();
+      });
+    }
+    if (els.productModal) {
+      els.productModal.addEventListener("click", (e) => {
+        if (e.target === els.productModal) {
+          closeProductModal();
+          return;
+        }
+
+        const sizeBtn = e.target.closest('[data-action="modal-select-variant"]');
+        if (sizeBtn) {
+          const pid = sizeBtn.dataset.id;
+          const idx = Number(sizeBtn.dataset.variantIdx);
+          state.selectedVariants[pid] = idx;
+          renderProducts();
+          const product = productsList.find((p) => p.id === pid);
+          if (product) renderProductModalContent(product);
+          return;
+        }
+
+        const addBtn = e.target.closest('[data-action="add-from-modal"]');
+        if (addBtn) {
+          addToCart(addBtn.dataset.id);
+          closeProductModal();
+          openCart();
+        }
+      });
+    }
+
+    // Browser Back/Forward support for ?perfume=slug
+    window
