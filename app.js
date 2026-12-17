@@ -9,7 +9,7 @@
     origin: "all",
     house: "all",
     search: "",
-    selectedVariants: {}, // productId -> variant index
+    selectedVariants: {},
     cart: loadCart(),
     quiz: {
       audience: "men",
@@ -18,14 +18,17 @@
     }
   };
 
-  const productsList = Array.isArray(cfg.products) ? cfg.products : [];
+  function getProducts() {
+    if (Array.isArray(window.STORE_CONFIG?.products)) return window.STORE_CONFIG.products;
+    if (Array.isArray(cfg.products)) return cfg.products;
+    return [];
+  }
 
-  // Initialize default variant selection (first size) for each product
-  productsList.forEach((p) => {
-    state.selectedVariants[p.id] = 0;
+  getProducts().forEach((p, idx) => {
+    const key = p && p.id ? p.id : `idx-${idx}`;
+    state.selectedVariants[key] = 0;
   });
 
-  // Elements
   const els = {
     brandNav: document.getElementById("brand-name-nav"),
     brandSloganNav: document.getElementById("brand-slogan-nav"),
@@ -90,6 +93,10 @@
       .replace(/^-+|-+$/g, "");
   }
 
+  function getProductKey(product, idx = 0) {
+    return product && product.id ? String(product.id) : `idx-${idx}`;
+  }
+
   function getProductSlug(product) {
     if (!product) return "";
     if (product.slug) return slugify(product.slug);
@@ -117,7 +124,7 @@
     const clean = slugify(decodeURIComponent(String(slugParam || "")));
     if (!clean) return null;
     return (
-      productsList.find((p) => {
+      getProducts().find((p) => {
         return (
           getProductSlug(p) === clean ||
           slugify(p.id) === clean ||
@@ -188,7 +195,7 @@
         nextUrl
       );
     } catch {
-      // Ignore history API errors on file:// or restricted environments
+      // Ignore history API errors
     }
   }
 
@@ -218,7 +225,7 @@
 
   function isKarachiCity(cityValue) {
     const clean = String(cityValue || "").trim().toLowerCase();
-    if (!clean) return true; // Default before city is typed
+    if (!clean) return true;
     return clean.includes("karachi") || clean === "khi";
   }
 
@@ -292,7 +299,7 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state.cart));
     } catch {
-      // Ignore storage failures in restricted contexts
+      // Ignore storage failures
     }
   }
 
@@ -307,100 +314,116 @@
   }
 
   function injectCatalogSchema() {
-    if (!productsList.length) return;
-    const baseUrl = getBaseUrl();
+    try {
+      const allProducts = getProducts();
+      if (!allProducts.length) return;
+      const baseUrl = getBaseUrl();
 
-    const schemaPayload = {
-      "@context": "https://schema.org",
-      "@type": "ItemList",
-      "name": `${cfg.brandName || "FRAGRANCE PROMISE"} Perfume Collection`,
-      "numberOfItems": productsList.length,
-      "itemListElement": productsList.slice(0, 22).map((p, idx) => {
-        const prices = (p.variants || []).map((v) => Number(v.price)).filter((n) => !Number.isNaN(n));
-        const minPrice = prices.length ? Math.min(...prices) : 350;
-        const maxPrice = prices.length ? Math.max(...prices) : 5000;
-        const imgUrl = p.image && p.image.startsWith("http")
-          ? p.image
-          : `${baseUrl}/${String(p.image || "assets/images/fp-logo.jpg").replace(/^\/+/, "")}`;
+      const schemaPayload = {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "name": `${cfg.brandName || "FRAGRANCE PROMISE"} Perfume Collection`,
+        "numberOfItems": allProducts.length,
+        "itemListElement": allProducts.slice(0, 22).map((p, idx) => {
+          const prices = (p.variants || []).map((v) => Number(v.price)).filter((n) => !Number.isNaN(n));
+          const minPrice = prices.length ? Math.min(...prices) : 350;
+          const maxPrice = prices.length ? Math.max(...prices) : 5000;
+          const imgUrl = p.image && p.image.startsWith("http")
+            ? p.image
+            : `${baseUrl}/${String(p.image || "assets/images/fp-logo.jpg").replace(/^\/+/, "")}`;
 
-        return {
-          "@type": "ListItem",
-          "position": idx + 1,
-          "item": {
-            "@type": "Product",
-            "name": `${p.name} — ${cfg.brandName || "FRAGRANCE PROMISE"}`,
-            "description": p.description || p.subtitle,
-            "image": imgUrl,
-            "sku": p.id,
-            "brand": {
-              "@type": "Brand",
-              "name": p.house || cfg.brandName || "FRAGRANCE PROMISE"
-            },
-            "offers": {
-              "@type": "AggregateOffer",
-              "priceCurrency": "PKR",
-              "lowPrice": minPrice,
-              "highPrice": maxPrice,
-              "offerCount": (p.variants || []).length || 5,
-              "availability": "https://schema.org/InStock",
-              "url": getProductUrl(p)
+          return {
+            "@type": "ListItem",
+            "position": idx + 1,
+            "item": {
+              "@type": "Product",
+              "name": `${p.name} — ${cfg.brandName || "FRAGRANCE PROMISE"}`,
+              "description": p.description || p.subtitle,
+              "image": imgUrl,
+              "sku": p.id,
+              "brand": {
+                "@type": "Brand",
+                "name": p.house || cfg.brandName || "FRAGRANCE PROMISE"
+              },
+              "offers": {
+                "@type": "AggregateOffer",
+                "priceCurrency": "PKR",
+                "lowPrice": minPrice,
+                "highPrice": maxPrice,
+                "offerCount": (p.variants || []).length || 5,
+                "availability": "https://schema.org/InStock",
+                "url": getProductUrl(p)
+              }
             }
-          }
-        };
-      })
-    };
+          };
+        })
+      };
 
-    let scriptEl = document.getElementById("fp-catalog-schema");
-    if (!scriptEl) {
-      scriptEl = document.createElement("script");
-      scriptEl.type = "application/ld+json";
-      scriptEl.id = "fp-catalog-schema";
-      document.head.appendChild(scriptEl);
+      let scriptEl = document.getElementById("fp-catalog-schema");
+      if (!scriptEl) {
+        scriptEl = document.createElement("script");
+        scriptEl.type = "application/ld+json";
+        scriptEl.id = "fp-catalog-schema";
+        document.head.appendChild(scriptEl);
+      }
+      scriptEl.textContent = JSON.stringify(schemaPayload);
+    } catch {
+      // Ignore schema errors
     }
-    scriptEl.textContent = JSON.stringify(schemaPayload);
   }
 
   function hydrateBrandMeta() {
-    document.title = `${cfg.brandName || "FRAGRANCE PROMISE"} (${cfg.brandShort || "FP"}) — ${cfg.slogan || ""}`;
-    defaultPageTitle = document.title;
-    const descEl = document.querySelector('meta[name="description"]');
-    if (descEl) defaultMetaDescription = descEl.getAttribute("content") || "";
-    setCanonicalUrl(`${getBaseUrl()}/`);
+    try {
+      document.title = `${cfg.brandName || "FRAGRANCE PROMISE"} (${cfg.brandShort || "FP"}) — ${cfg.slogan || ""}`;
+      defaultPageTitle = document.title;
+      const descEl = document.querySelector('meta[name="description"]');
+      if (descEl) defaultMetaDescription = descEl.getAttribute("content") || "";
+      setCanonicalUrl(`${getBaseUrl()}/`);
 
-    if (els.brandNav && cfg.brandName) els.brandNav.textContent = cfg.brandName;
-    if (els.brandSloganNav && cfg.slogan) els.brandSloganNav.textContent = cfg.slogan;
-    if (els.brandFooter && cfg.brandName) els.brandFooter.textContent = cfg.brandName;
-    if (els.brandCopy && cfg.brandName) els.brandCopy.textContent = cfg.brandName;
-    if (els.freeShipLabel) els.freeShipLabel.textContent = formatMoney(cfg.freeDeliveryThreshold);
-    if (els.inlineFreeShip) els.inlineFreeShip.textContent = formatMoney(cfg.freeDeliveryThreshold);
-    if (els.dispatchLabel && cfg.dispatchWindow) els.dispatchLabel.textContent = cfg.dispatchWindow;
-    if (els.originCityLabel && cfg.cityOrigin) els.originCityLabel.textContent = cfg.cityOrigin;
-    if (els.faqDeliveryText && cfg.dispatchWindow && cfg.deliveryEta) {
-      els.faqDeliveryText.textContent = `${cfg.dispatchWindow}. Standard delivery takes ${cfg.deliveryEta}.`;
+      if (els.brandNav && cfg.brandName) els.brandNav.textContent = cfg.brandName;
+      if (els.brandSloganNav && cfg.slogan) els.brandSloganNav.textContent = cfg.slogan;
+      if (els.brandFooter && cfg.brandName) els.brandFooter.textContent = cfg.brandName;
+      if (els.brandCopy && cfg.brandName) els.brandCopy.textContent = cfg.brandName;
+      if (els.freeShipLabel) els.freeShipLabel.textContent = formatMoney(cfg.freeDeliveryThreshold);
+      if (els.inlineFreeShip) els.inlineFreeShip.textContent = formatMoney(cfg.freeDeliveryThreshold);
+      if (els.dispatchLabel && cfg.dispatchWindow) els.dispatchLabel.textContent = cfg.dispatchWindow;
+      if (els.originCityLabel && cfg.cityOrigin) els.originCityLabel.textContent = cfg.cityOrigin;
+      if (els.faqDeliveryText && cfg.dispatchWindow && cfg.deliveryEta) {
+        els.faqDeliveryText.textContent = `${cfg.dispatchWindow}. Standard delivery takes ${cfg.deliveryEta}.`;
+      }
+      if (els.footerInstagram && cfg.instagramHandle) els.footerInstagram.textContent = `Instagram: ${cfg.instagramHandle}`;
+      if (els.footerEmail && cfg.supportEmail) els.footerEmail.textContent = `Email: ${cfg.supportEmail}`;
+      if (els.footerCity && cfg.cityOrigin) els.footerCity.textContent = `Studio: ${cfg.cityOrigin}`;
+      if (els.currentYear) els.currentYear.textContent = String(new Date().getFullYear());
+
+      const helloMsg = `Assalam-o-Alaikum ${cfg.brandName || "FP Perfumes"}, I want to ask about your perfumes.`;
+      const waHref = buildWhatsAppUrl(helloMsg);
+      if (els.headerWaBtn) els.headerWaBtn.href = waHref;
+      if (els.footerWaLink) els.footerWaLink.href = waHref;
+    } catch {
+      // Ignore brand meta errors
     }
-    if (els.footerInstagram && cfg.instagramHandle) els.footerInstagram.textContent = `Instagram: ${cfg.instagramHandle}`;
-    if (els.footerEmail && cfg.supportEmail) els.footerEmail.textContent = `Email: ${cfg.supportEmail}`;
-    if (els.footerCity && cfg.cityOrigin) els.footerCity.textContent = `Studio: ${cfg.cityOrigin}`;
-    if (els.currentYear) els.currentYear.textContent = String(new Date().getFullYear());
-
-    const helloMsg = `Assalam-o-Alaikum ${cfg.brandName || "FP Perfumes"}, I want to ask about your perfumes.`;
-    const waHref = buildWhatsAppUrl(helloMsg);
-    if (els.headerWaBtn) els.headerWaBtn.href = waHref;
-    if (els.footerWaLink) els.footerWaLink.href = waHref;
   }
 
   function populateCompanyFilter() {
-    if (!els.companyFilter) return;
-    const houses = [...new Set(productsList.map((p) => p.house).filter(Boolean))];
-    els.companyFilter.innerHTML = [
-      `<option value="all">All Companies (${productsList.length})</option>`,
-      ...houses.map((h) => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`)
-    ].join("");
+    try {
+      if (!els.companyFilter) return;
+      const allProducts = getProducts();
+      const houses = [...new Set(allProducts.map((p) => p.house).filter(Boolean))];
+      els.companyFilter.innerHTML = [
+        `<option value="all">All Companies (${allProducts.length})</option>`,
+        ...houses.map((h) => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`)
+      ].join("");
+    } catch {
+      // Ignore filter populate errors
+    }
   }
 
   function getFilteredProducts() {
+    const allProducts = getProducts();
     const query = state.search.trim().toLowerCase();
-    return productsList.filter((p) => {
+    return allProducts.filter((p) => {
+      if (!p) return false;
       const catOk = state.category === "all" || p.category === state.category;
       const famOk = state.family === "all" || p.scentFamily === state.family;
       const origOk = state.origin === "all" || p.origin === state.origin;
@@ -412,9 +435,9 @@
           p.house,
           p.subtitle,
           p.origin,
-          ...(p.notes?.top || []),
-          ...(p.notes?.heart || []),
-          ...(p.notes?.base || [])
+          ...(Array.isArray(p.notes?.top) ? p.notes.top : []),
+          ...(Array.isArray(p.notes?.heart) ? p.notes.heart : []),
+          ...(Array.isArray(p.notes?.base) ? p.notes.base : [])
         ]
           .filter(Boolean)
           .join(" ")
@@ -425,121 +448,150 @@
   }
 
   function renderProducts() {
-    if (!els.productGrid) return;
-    const list = getFilteredProducts();
-    if (els.catalogCount) {
-      els.catalogCount.textContent = `${list.length} of ${productsList.length} scents`;
-    }
-    if (!list.length) {
-      els.productGrid.innerHTML = `
-        <div class="empty-bag" style="grid-column: 1 / -1;">
-          <p>No perfumes match that filter/search right now. Try resetting your search or selecting "All".</p>
-        </div>
-      `;
-      return;
-    }
+    const grid = document.getElementById("product-grid");
+    if (!grid) return;
 
-    els.productGrid.innerHTML = list
-      .map((p) => {
-        const variants = Array.isArray(p.variants) && p.variants.length ? p.variants : [{ size: "50ml", price: 3500, compareAt: null }];
-        const vIdx = state.selectedVariants[p.id] || 0;
-        const variant = variants[vIdx] || variants[0];
-        const previewNotes = [
-          ...(p.notes?.top || []).slice(0, 1),
-          ...(p.notes?.heart || []).slice(0, 1),
-          ...(p.notes?.base || []).slice(0, 1)
-        ];
-        const productHref = getProductRelativeUrl(p);
+    try {
+      const allProducts = getProducts();
+      const list = getFilteredProducts();
 
-        return `
-          <article class="product-card" data-product-id="${escapeHtml(p.id)}">
-            <div class="product-media">
-              <a href="${escapeHtml(productHref)}" data-action="open-details" data-id="${escapeHtml(p.id)}" aria-label="${escapeHtml(p.name)}">
-                <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy" />
-              </a>
-            </div>
-            <div class="product-body">
-              <div class="product-badges-row">
-                <span class="product-badge">${escapeHtml(p.badge || "")}</span>
-                ${p.origin ? `<span class="origin-badge">${escapeHtml(p.origin)} Oil</span>` : ""}
-              </div>
-              <div class="product-meta-top">
-                <span>${escapeHtml(p.concentration || "")}</span>
-                <span class="stock-dot">● ${escapeHtml(p.stockStatus || "In Stock")}</span>
-              </div>
-              ${p.house ? `<div class="product-house">House Style: ${escapeHtml(p.house)}</div>` : ""}
-              <h3 class="product-title">
-                <a href="${escapeHtml(productHref)}" data-action="open-details" data-id="${escapeHtml(p.id)}" style="color:inherit;text-decoration:none;">
-                  ${escapeHtml(p.name)}
+      if (els.catalogCount) {
+        els.catalogCount.textContent = `${list.length} of ${allProducts.length} scents`;
+      }
+
+      if (!allProducts.length) {
+        grid.innerHTML = `
+          <div class="empty-bag" style="grid-column: 1 / -1;">
+            <p>Products catalog is empty or not loaded. Please check config.js.</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (!list.length) {
+        grid.innerHTML = `
+          <div class="empty-bag" style="grid-column: 1 / -1;">
+            <p>No perfumes match that filter/search right now. Try resetting your search or selecting "All".</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = list
+        .map((p, idx) => {
+          const pKey = getProductKey(p, idx);
+          const variants =
+            Array.isArray(p.variants) && p.variants.length
+              ? p.variants
+              : [{ size: "50ml", price: 3500, compareAt: null }];
+          const vIdx = state.selectedVariants[pKey] || 0;
+          const variant = variants[vIdx] || variants[0];
+          const topArr = Array.isArray(p.notes?.top) ? p.notes.top : [];
+          const heartArr = Array.isArray(p.notes?.heart) ? p.notes.heart : [];
+          const baseArr = Array.isArray(p.notes?.base) ? p.notes.base : [];
+          const previewNotes = [...topArr.slice(0, 1), ...heartArr.slice(0, 1), ...baseArr.slice(0, 1)];
+          const productHref = getProductRelativeUrl(p);
+
+          return `
+            <article class="product-card" data-product-id="${escapeHtml(pKey)}">
+              <div class="product-media">
+                <a href="${escapeHtml(productHref)}" data-action="open-details" data-id="${escapeHtml(pKey)}" aria-label="${escapeHtml(p.name)}">
+                  <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" />
                 </a>
-              </h3>
-              <p class="product-subtitle">${escapeHtml(p.subtitle || "")}</p>
-
-              <div class="notes-chips">
-                ${previewNotes.map((n) => `<span class="note-chip">${escapeHtml(n)}</span>`).join("")}
               </div>
+              <div class="product-body">
+                <div class="product-badges-row">
+                  <span class="product-badge">${escapeHtml(p.badge || "")}</span>
+                  ${p.origin ? `<span class="origin-badge">${escapeHtml(p.origin)} Oil</span>` : ""}
+                </div>
+                <div class="product-meta-top">
+                  <span>${escapeHtml(p.concentration || "")}</span>
+                  <span class="stock-dot">● ${escapeHtml(p.stockStatus || "In Stock")}</span>
+                </div>
+                ${p.house ? `<div class="product-house">House Style: ${escapeHtml(p.house)}</div>` : ""}
+                <h3 class="product-title">
+                  <a href="${escapeHtml(productHref)}" data-action="open-details" data-id="${escapeHtml(pKey)}" style="color:inherit;text-decoration:none;">
+                    ${escapeHtml(p.name)}
+                  </a>
+                </h3>
+                <p class="product-subtitle">${escapeHtml(p.subtitle || "")}</p>
 
-              <div class="variant-row" role="group" aria-label="Bottle size for ${escapeHtml(p.name)}">
-                ${variants
-                  .map(
-                    (v, i) => `
+                <div class="notes-chips">
+                  ${previewNotes.map((n) => `<span class="note-chip">${escapeHtml(n)}</span>`).join("")}
+                </div>
+
+                <div class="variant-row" role="group" aria-label="Bottle size for ${escapeHtml(p.name)}">
+                  ${variants
+                    .map(
+                      (v, i) => `
+                    <button
+                      type="button"
+                      class="variant-btn ${i === vIdx ? "active" : ""}"
+                      data-action="select-variant"
+                      data-id="${escapeHtml(pKey)}"
+                      data-variant-idx="${i}"
+                    >${escapeHtml(v.size)}</button>
+                  `
+                    )
+                    .join("")}
+                </div>
+
+                <div class="price-row">
+                  <span class="price-now">${formatMoney(variant.price)}</span>
+                  ${variant.compareAt ? `<span class="price-old">${formatMoney(variant.compareAt)}</span>` : ""}
+                </div>
+
+                <div class="card-actions">
                   <button
                     type="button"
-                    class="variant-btn ${i === vIdx ? "active" : ""}"
-                    data-action="select-variant"
-                    data-id="${escapeHtml(p.id)}"
-                    data-variant-idx="${i}"
-                  >${escapeHtml(v.size)}</button>
-                `
-                  )
-                  .join("")}
+                    class="btn btn-primary btn-sm"
+                    data-action="add-to-cart"
+                    data-id="${escapeHtml(pKey)}"
+                  >Add to Bag</button>
+                  <a
+                    href="${escapeHtml(productHref)}"
+                    class="btn-icon-detail"
+                    data-action="open-details"
+                    data-id="${escapeHtml(pKey)}"
+                    style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;"
+                  >Notes</a>
+                </div>
               </div>
-
-              <div class="price-row">
-                <span class="price-now">${formatMoney(variant.price)}</span>
-                ${variant.compareAt ? `<span class="price-old">${formatMoney(variant.compareAt)}</span>` : ""}
-              </div>
-
-              <div class="card-actions">
-                <button
-                  type="button"
-                  class="btn btn-primary btn-sm"
-                  data-action="add-to-cart"
-                  data-id="${escapeHtml(p.id)}"
-                >Add to Bag</button>
-                <a
-                  href="${escapeHtml(productHref)}"
-                  class="btn-icon-detail"
-                  data-action="open-details"
-                  data-id="${escapeHtml(p.id)}"
-                  style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;"
-                >Notes</a>
-              </div>
-            </div>
-          </article>
-        `;
-      })
-      .join("");
+            </article>
+          `;
+        })
+        .join("");
+    } catch (err) {
+      grid.innerHTML = `
+        <div class="empty-bag" style="grid-column: 1 / -1;">
+          <p>Render error: ${escapeHtml(err?.message || String(err))}</p>
+        </div>
+      `;
+    }
   }
 
   function renderReviews() {
-    if (!els.reviewsGrid) return;
-    els.reviewsGrid.innerHTML = (cfg.reviews || [])
-      .map(
-        (r) => `
-      <article class="review-card">
-        <div>
-          <div class="stars" aria-label="${r.rating} out of 5 stars">${"★".repeat(r.rating)}</div>
-          <p>"${escapeHtml(r.text)}"</p>
-        </div>
-        <div class="review-author">
-          <strong>${escapeHtml(r.name)} — ${escapeHtml(r.city)}</strong>
-          <span>Verified Buyer • ${escapeHtml(r.product)}</span>
-        </div>
-      </article>
-    `
-      )
-      .join("");
+    try {
+      if (!els.reviewsGrid) return;
+      els.reviewsGrid.innerHTML = (cfg.reviews || [])
+        .map(
+          (r) => `
+        <article class="review-card">
+          <div>
+            <div class="stars" aria-label="${r.rating} out of 5 stars">${"★".repeat(r.rating || 5)}</div>
+            <p>"${escapeHtml(r.text)}"</p>
+          </div>
+          <div class="review-author">
+            <strong>${escapeHtml(r.name)} — ${escapeHtml(r.city)}</strong>
+            <span>Verified Buyer • ${escapeHtml(r.product)}</span>
+          </div>
+        </article>
+      `
+        )
+        .join("");
+    } catch {
+      // Ignore reviews render errors
+    }
   }
 
   function scoreProductForQuiz(product) {
@@ -557,55 +609,65 @@
   }
 
   function renderQuizRecommendation() {
-    if (!els.quizResult || !productsList.length) return;
-    const ranked = [...productsList].sort((a, b) => scoreProductForQuiz(b) - scoreProductForQuiz(a));
-    const best = ranked[0];
-    if (!best) return;
+    try {
+      const allProducts = getProducts();
+      if (!els.quizResult || !allProducts.length) return;
+      const ranked = [...allProducts].sort((a, b) => scoreProductForQuiz(b) - scoreProductForQuiz(a));
+      const best = ranked[0];
+      if (!best) return;
 
-    const firstVariant = (best.variants && best.variants[0]) || { size: "50ml", price: 3500 };
-    els.quizResult.innerHTML = `
-      <div>
-        <span class="section-kicker">Your Recommended Match</span>
-        <div class="quiz-match-top" style="margin-top: 0.5rem;">
-          <img src="${escapeHtml(best.image)}" alt="${escapeHtml(best.name)}" />
-          <div>
-            <h3 style="font-size: 1.55rem;">${escapeHtml(best.name)}</h3>
-            <p style="margin: 0.2rem 0; font-size: 0.86rem; color: var(--muted);">${escapeHtml(best.subtitle || "")}</p>
-            <p style="margin: 0; font-size: 0.8rem; font-weight: 600; color: var(--accent-dark);">
-              ${escapeHtml(best.concentration || "")} • ${escapeHtml(best.longevity || "")}
-            </p>
+      const bestKey = getProductKey(best, 0);
+      const firstVariant = (best.variants && best.variants[0]) || { size: "50ml", price: 3500 };
+      els.quizResult.innerHTML = `
+        <div>
+          <span class="section-kicker">Your Recommended Match</span>
+          <div class="quiz-match-top" style="margin-top: 0.5rem;">
+            <img src="${escapeHtml(best.image)}" alt="${escapeHtml(best.name)}" />
+            <div>
+              <h3 style="font-size: 1.55rem;">${escapeHtml(best.name)}</h3>
+              <p style="margin: 0.2rem 0; font-size: 0.86rem; color: var(--muted);">${escapeHtml(best.subtitle || "")}</p>
+              <p style="margin: 0; font-size: 0.8rem; font-weight: 600; color: var(--accent-dark);">
+                ${escapeHtml(best.concentration || "")} • ${escapeHtml(best.longevity || "")}
+              </p>
+            </div>
           </div>
+          <p style="margin: 0.85rem 0 0; font-size: 0.88rem; color: var(--muted);">
+            ${escapeHtml(best.description || "")}
+          </p>
         </div>
-        <p style="margin: 0.85rem 0 0; font-size: 0.88rem; color: var(--muted);">
-          ${escapeHtml(best.description || "")}
-        </p>
-      </div>
-      <div style="display: grid; gap: 0.5rem;">
-        <button
-          type="button"
-          class="btn btn-primary btn-full"
-          data-action="add-quiz-match"
-          data-id="${escapeHtml(best.id)}"
-        >
-          Add ${escapeHtml(firstVariant.size)} to Bag — ${formatMoney(firstVariant.price)}
-        </button>
-        <a
-          href="${escapeHtml(getProductRelativeUrl(best))}"
-          class="btn btn-outline btn-sm btn-full"
-          data-action="open-details"
-          data-id="${escapeHtml(best.id)}"
-          style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;"
-        >
-          Inspect Full Scent Pyramid
-        </a>
-      </div>
-    `;
+        <div style="display: grid; gap: 0.5rem;">
+          <button
+            type="button"
+            class="btn btn-primary btn-full"
+            data-action="add-quiz-match"
+            data-id="${escapeHtml(bestKey)}"
+          >
+            Add ${escapeHtml(firstVariant.size)} to Bag — ${formatMoney(firstVariant.price)}
+          </button>
+          <a
+            href="${escapeHtml(getProductRelativeUrl(best))}"
+            class="btn btn-outline btn-sm btn-full"
+            data-action="open-details"
+            data-id="${escapeHtml(bestKey)}"
+            style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;"
+          >
+            Inspect Full Scent Pyramid
+          </a>
+        </div>
+      `;
+    } catch {
+      // Ignore quiz render errors
+    }
   }
 
   function renderProductModalContent(product) {
     if (!product || !els.productModalBody) return;
-    const variants = Array.isArray(product.variants) && product.variants.length ? product.variants : [{ size: "50ml", price: 3500, compareAt: null }];
-    const vIdx = state.selectedVariants[product.id] || 0;
+    const pKey = getProductKey(product, 0);
+    const variants =
+      Array.isArray(product.variants) && product.variants.length
+        ? product.variants
+        : [{ size: "50ml", price: 3500, compareAt: null }];
+    const vIdx = state.selectedVariants[pKey] || 0;
     const variant = variants[vIdx] || variants[0];
 
     els.productModalBody.innerHTML = `
@@ -621,7 +683,7 @@
                 type="button"
                 class="variant-btn ${i === vIdx ? "active" : ""}"
                 data-action="modal-select-variant"
-                data-id="${escapeHtml(product.id)}"
+                data-id="${escapeHtml(pKey)}"
                 data-variant-idx="${i}"
               >${escapeHtml(v.size)}</button>
             `
@@ -639,7 +701,7 @@
           type="button"
           class="btn btn-primary btn-full"
           data-action="add-from-modal"
-          data-id="${escapeHtml(product.id)}"
+          data-id="${escapeHtml(pKey)}"
         >Add ${escapeHtml(variant.size)} to Bag</button>
       </div>
       <div>
@@ -661,9 +723,9 @@
     `;
   }
 
-  function openProductModal(productId, options = {}) {
+  function openProductModal(productKey, options = {}) {
     const { syncUrl = true } = options;
-    const product = productsList.find((p) => p.id === productId);
+    const product = getProducts().find((p, i) => getProductKey(p, i) === String(productKey));
     if (!product || !els.productModal) return;
 
     renderProductModalContent(product);
@@ -690,20 +752,24 @@
       if (!slug) return;
       const product = findProductBySlug(slug);
       if (product) {
-        openProductModal(product.id, { syncUrl: false });
+        openProductModal(getProductKey(product, 0), { syncUrl: false });
       }
     } catch {
       // Ignore query parse errors
     }
   }
 
-  function addToCart(productId, variantIndex) {
-    const product = productsList.find((p) => p.id === productId);
+  function addToCart(productKey, variantIndex) {
+    const product = getProducts().find((p, i) => getProductKey(p, i) === String(productKey));
     if (!product) return;
-    const variants = Array.isArray(product.variants) && product.variants.length ? product.variants : [{ size: "50ml", price: 3500 }];
-    const idx = typeof variantIndex === "number" ? variantIndex : state.selectedVariants[productId] || 0;
+    const pKey = getProductKey(product, 0);
+    const variants =
+      Array.isArray(product.variants) && product.variants.length
+        ? product.variants
+        : [{ size: "50ml", price: 3500 }];
+    const idx = typeof variantIndex === "number" ? variantIndex : state.selectedVariants[pKey] || 0;
     const variant = variants[idx] || variants[0];
-    const key = `${product.id}__${variant.size}`;
+    const key = `${pKey}__${variant.size}`;
 
     const existing = state.cart.find((item) => item.key === key);
     if (existing) {
@@ -711,7 +777,7 @@
     } else {
       state.cart.push({
         key,
-        id: product.id,
+        id: pKey,
         name: product.name,
         size: variant.size,
         price: variant.price,
@@ -898,7 +964,6 @@
     if (els.orderReceiptBox) els.orderReceiptBox.textContent = receipt;
     if (els.whatsappSendOrderBtn) els.whatsappSendOrderBtn.href = buildWhatsAppUrl(receipt);
 
-    // Save order summary & clear cart
     try {
       localStorage.setItem(LAST_ORDER_KEY, receipt);
     } catch {
@@ -913,9 +978,9 @@
   }
 
   function bindEvents() {
-    // Ensure Collection nav link smoothly scrolls to #collection even if query params exist
     document.querySelectorAll('a[href="#collection"]').forEach((link) => {
       link.addEventListener("click", (e) => {
+        renderProducts();
         const target = document.getElementById("collection");
         if (target) {
           e.preventDefault();
@@ -924,7 +989,12 @@
       });
     });
 
-    // Filter buttons
+    window.addEventListener("hashchange", () => {
+      if (window.location.hash === "#collection") {
+        renderProducts();
+      }
+    });
+
     document.querySelectorAll(".filter-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const type = btn.dataset.filterType;
@@ -955,9 +1025,9 @@
       });
     }
 
-    // Product grid delegation
-    if (els.productGrid) {
-      els.productGrid.addEventListener("click", (e) => {
+    const grid = document.getElementById("product-grid");
+    if (grid) {
+      grid.addEventListener("click", (e) => {
         const target = e.target.closest("[data-action]");
         if (!target) return;
         const { action, id, variantIdx } = target.dataset;
@@ -974,7 +1044,6 @@
       });
     }
 
-    // Quiz delegation
     if (els.quizCard) {
       els.quizCard.addEventListener("click", (e) => {
         const optBtn = e.target.closest(".quiz-opt");
@@ -1000,7 +1069,6 @@
       });
     }
 
-    // Product Modal actions
     if (els.closeProductModal) {
       els.closeProductModal.addEventListener("click", () => {
         closeProductModal();
@@ -1019,7 +1087,7 @@
           const idx = Number(sizeBtn.dataset.variantIdx);
           state.selectedVariants[pid] = idx;
           renderProducts();
-          const product = productsList.find((p) => p.id === pid);
+          const product = getProducts().find((p, i) => getProductKey(p, i) === pid);
           if (product) renderProductModalContent(product);
           return;
         }
@@ -1033,5 +1101,127 @@
       });
     }
 
-    // Browser Back/Forward support for ?perfume=slug
-    window
+    window.addEventListener("popstate", () => {
+      const params = new URLSearchParams(window.location.search);
+      const slug = params.get("perfume");
+      if (slug) {
+        const product = findProductBySlug(slug);
+        if (product) {
+          openProductModal(getProductKey(product, 0), { syncUrl: false });
+          return;
+        }
+      }
+      if (els.productModal && !els.productModal.hidden) {
+        closeProductModal({ syncUrl: false });
+      } else {
+        syncSeoForProduct(null);
+      }
+    });
+
+    if (els.openCartBtn) els.openCartBtn.addEventListener("click", openCart);
+    if (els.closeCartBtn) els.closeCartBtn.addEventListener("click", closeCart);
+    if (els.cartBackdrop) {
+      els.cartBackdrop.addEventListener("click", (e) => {
+        if (e.target === els.cartBackdrop) closeCart();
+      });
+    }
+
+    if (els.cartItemsList) {
+      els.cartItemsList.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-action]");
+        if (!btn) return;
+        const { action, key } = btn.dataset;
+        const item = state.cart.find((i) => i.key === key);
+        if (!item) return;
+
+        if (action === "qty-inc") item.qty += 1;
+        if (action === "qty-dec") {
+          item.qty -= 1;
+          if (item.qty <= 0) state.cart = state.cart.filter((i) => i.key !== key);
+        }
+        if (action === "remove-item") {
+          state.cart = state.cart.filter((i) => i.key !== key);
+        }
+        saveCart();
+        renderCart();
+      });
+    }
+
+    if (els.proceedCheckoutBtn) els.proceedCheckoutBtn.addEventListener("click", openCheckout);
+    if (els.closeCheckoutModal && els.checkoutModal) {
+      els.closeCheckoutModal.addEventListener("click", () => {
+        els.checkoutModal.hidden = true;
+      });
+      els.checkoutModal.addEventListener("click", (e) => {
+        if (e.target === els.checkoutModal) els.checkoutModal.hidden = true;
+      });
+    }
+
+    const cityInput = document.getElementById("cust-city");
+    if (cityInput) {
+      cityInput.addEventListener("input", syncOutstationPolicyUI);
+      cityInput.addEventListener("change", syncOutstationPolicyUI);
+    }
+
+    if (els.checkoutForm) {
+      els.checkoutForm.addEventListener("submit", handleCheckoutSubmit);
+    }
+
+    if (els.copyOrderBtn) {
+      els.copyOrderBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(els.orderReceiptBox?.textContent || "");
+          showToast("Order summary copied to clipboard!");
+        } catch {
+          showToast("Please select and copy the order box manually");
+        }
+      });
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (els.productModal && !els.productModal.hidden) {
+          closeProductModal();
+        }
+        if (els.checkoutModal) els.checkoutModal.hidden = true;
+        closeCart();
+      }
+    });
+  }
+
+  function bootApp() {
+    hydrateBrandMeta();
+    injectCatalogSchema();
+    populateCompanyFilter();
+    renderProducts();
+    renderReviews();
+    renderQuizRecommendation();
+    renderCart();
+    bindEvents();
+    openProductFromUrl();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootApp, { once: true });
+  } else {
+    bootApp();
+  }
+
+  const variantFixStyle = document.createElement("style");
+  variantFixStyle.textContent = `
+    .product-card { min-width: 0; }
+    .variant-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+    .variant-btn {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 0.38rem 0.45rem;
+      font-size: 0.76rem;
+      white-space: nowrap;
+    }
+  `;
+  document.head.appendChild(variantFixStyle);
+})();
