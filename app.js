@@ -589,24 +589,7 @@
     els.productModalBody.innerHTML = `
       <div>
         <img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}" />
-      </div>
-      <div>
-        <span class="section-kicker">${escapeHtml(product.concentration)}</span>
-        <h3 id="modal-product-title" style="font-size: 1.85rem; margin-bottom: 0.25rem;">${escapeHtml(product.name)}</h3>
-        <p style="margin: 0 0 0.75rem; color: var(--muted); font-size: 0.92rem;">${escapeHtml(product.subtitle)}</p>
-        <p style="margin: 0 0 0.85rem; font-size: 0.92rem;">${escapeHtml(product.description)}</p>
-
-        <div class="notes-table">
-          ${product.house ? `<div><strong>Company / House Style:</strong> ${escapeHtml(product.house)}</div>` : ""}
-          ${product.origin ? `<div><strong>Oil Origin:</strong> Imported Grade-A (${escapeHtml(product.origin)})</div>` : ""}
-          <div><strong>Top Notes:</strong> ${escapeHtml(product.notes.top.join(", "))}</div>
-          <div><strong>Heart Notes:</strong> ${escapeHtml(product.notes.heart.join(", "))}</div>
-          <div><strong>Base Notes:</strong> ${escapeHtml(product.notes.base.join(", "))}</div>
-          <div><strong>Longevity:</strong> ${escapeHtml(product.longevity)} (${escapeHtml(product.projection)} projection)</div>
-          <div><strong>Best For:</strong> ${escapeHtml(product.occasion)}</div>
-        </div>
-
-        <div style="margin: 0.75rem 0;">
+        <div style="margin-top: 0.85rem;">
           <div style="font-size: 0.82rem; font-weight: 600; margin-bottom: 0.35rem;">Bottle Size:</div>
           <div class="variant-row" role="group" aria-label="Bottle size for ${escapeHtml(product.name)}">
             ${(product.variants || [])
@@ -625,7 +608,7 @@
           </div>
         </div>
 
-        <div class="price-row">
+        <div class="price-row" style="margin-top: 0.75rem;">
           <span class="price-now">${formatMoney(variant.price)} (${escapeHtml(variant.size)})</span>
           ${variant.compareAt ? `<span class="price-old">${formatMoney(variant.compareAt)}</span>` : ""}
         </div>
@@ -636,6 +619,22 @@
           data-action="add-from-modal"
           data-id="${escapeHtml(product.id)}"
         >Add ${escapeHtml(variant.size)} to Bag</button>
+      </div>
+      <div>
+        <span class="section-kicker">${escapeHtml(product.concentration)}</span>
+        <h3 id="modal-product-title" style="font-size: 1.85rem; margin-bottom: 0.25rem;">${escapeHtml(product.name)}</h3>
+        <p style="margin: 0 0 0.75rem; color: var(--muted); font-size: 0.92rem;">${escapeHtml(product.subtitle)}</p>
+        <p style="margin: 0 0 0.85rem; font-size: 0.92rem;">${escapeHtml(product.description)}</p>
+
+        <div class="notes-table">
+          ${product.house ? `<div><strong>Company / House Style:</strong> ${escapeHtml(product.house)}</div>` : ""}
+          ${product.origin ? `<div><strong>Oil Origin:</strong> Imported Grade-A (${escapeHtml(product.origin)})</div>` : ""}
+          <div><strong>Top Notes:</strong> ${escapeHtml(product.notes.top.join(", "))}</div>
+          <div><strong>Heart Notes:</strong> ${escapeHtml(product.notes.heart.join(", "))}</div>
+          <div><strong>Base Notes:</strong> ${escapeHtml(product.notes.base.join(", "))}</div>
+          <div><strong>Longevity:</strong> ${escapeHtml(product.longevity)} (${escapeHtml(product.projection)} projection)</div>
+          <div><strong>Best For:</strong> ${escapeHtml(product.occasion)}</div>
+        </div>
       </div>
     `;
   }
