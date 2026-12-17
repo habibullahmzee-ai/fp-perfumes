@@ -1,5 +1,5 @@
 (() => {
-  const cfg = window.STORE_CONFIG;
+  const cfg = window.STORE_CONFIG || {};
   const STORAGE_KEY = "fp_cart_v1";
   const LAST_ORDER_KEY = "fp_last_order";
 
@@ -19,7 +19,7 @@
   };
 
   // Initialize default variant selection (first size) for each product
-  cfg.products.forEach((p) => {
+  (cfg.products || []).forEach((p) => {
     state.selectedVariants[p.id] = 0;
   });
 
@@ -77,6 +77,116 @@
 
     toast: document.getElementById("toast")
   };
+
+  let defaultPageTitle = "";
+  let defaultMetaDescription = "";
+
+  function slugify(text) {
+    return String(text || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+  }
+
+  function getProductSlug(product) {
+    if (!product) return "";
+    if (product.slug) return slugify(product.slug);
+    const byName = slugify(product.name);
+    if (byName) return byName;
+    return slugify(product.id);
+  }
+
+  function getBaseUrl() {
+    const raw = String(cfg.siteUrl || window.location.origin || "").replace(/\/+$/, "");
+    return raw || window.location.origin;
+  }
+
+  function getProductUrl(product) {
+    const slug = encodeURIComponent(getProductSlug(product));
+    return `${getBaseUrl()}/?perfume=${slug}`;
+  }
+
+  function getProductRelativeUrl(product) {
+    const slug = encodeURIComponent(getProductSlug(product));
+    return `/?perfume=${slug}`;
+  }
+
+  function findProductBySlug(slugParam) {
+    const clean = slugify(decodeURIComponent(String(slugParam || "")));
+    if (!clean) return null;
+    return (cfg.products || []).find((p) => {
+      return (
+        getProductSlug(p) === clean ||
+        slugify(p.id) === clean ||
+        slugify(p.name) === clean
+      );
+    }) || null;
+  }
+
+  function setCanonicalUrl(url) {
+    let link = document.querySelector('link[rel="canonical"]');
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "canonical";
+      document.head.appendChild(link);
+    }
+    link.href = url;
+  }
+
+  function setMetaDescriptionText(desc) {
+    let meta = document.querySelector('meta[name="description"]');
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.name = "description";
+      document.head.appendChild(meta);
+    }
+    meta.content = desc;
+  }
+
+  function syncSeoForProduct(product) {
+    if (!defaultPageTitle) defaultPageTitle = document.title;
+    const descEl = document.querySelector('meta[name="description"]');
+    if (!defaultMetaDescription && descEl) {
+      defaultMetaDescription = descEl.getAttribute("content") || "";
+    }
+
+    if (product) {
+      const brand = cfg.brandName || "FP Perfumes";
+      const productUrl = getProductUrl(product);
+      document.title = `${product.name} — ${brand}`;
+      const productDesc =
+        product.description ||
+        product.subtitle ||
+        `${product.name} by ${brand}. ${product.concentration || ""} ${product.longevity || ""}`.trim();
+      setMetaDescriptionText(productDesc);
+      setCanonicalUrl(productUrl);
+    } else {
+      document.title = defaultPageTitle;
+      if (defaultMetaDescription) {
+        setMetaDescriptionText(defaultMetaDescription);
+      }
+      setCanonicalUrl(`${getBaseUrl()}/`);
+    }
+  }
+
+  function updateProductQueryParam(product) {
+    try {
+      const url = new URL(window.location.href);
+      if (product) {
+        url.searchParams.set("perfume", getProductSlug(product));
+      } else {
+        url.searchParams.delete("perfume");
+      }
+      const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+      window.history.pushState(
+        product ? { perfumeSlug: getProductSlug(product) } : {},
+        "",
+        nextUrl
+      );
+    } catch {
+      // Ignore history API errors on file:// or restricted environments
+    }
+  }
 
   function formatMoney(amount) {
     return `${cfg.currencySymbol} ${Number(amount).toLocaleString("en-US")}`;
@@ -193,7 +303,7 @@
 
   function injectCatalogSchema() {
     if (!Array.isArray(cfg.products) || !cfg.products.length) return;
-    const baseUrl = String(cfg.siteUrl || window.location.origin || "").replace(/\/+$/, "");
+    const baseUrl = getBaseUrl();
 
     const schemaPayload = {
       "@context": "https://schema.org",
@@ -228,7 +338,7 @@
               "highPrice": maxPrice,
               "offerCount": (p.variants || []).length || 5,
               "availability": "https://schema.org/InStock",
-              "url": `${baseUrl}/#collection`
+              "url": getProductUrl(p)
             }
           }
         };
@@ -247,6 +357,11 @@
 
   function hydrateBrandMeta() {
     document.title = `${cfg.brandName} (${cfg.brandShort || "FP"}) — ${cfg.slogan || ""}`;
+    defaultPageTitle = document.title;
+    const descEl = document.querySelector('meta[name="description"]');
+    if (descEl) defaultMetaDescription = descEl.getAttribute("content") || "";
+    setCanonicalUrl(`${getBaseUrl()}/`);
+
     els.brandNav.textContent = cfg.brandName;
     if (els.brandSloganNav && cfg.slogan) els.brandSloganNav.textContent = cfg.slogan;
     els.brandFooter.textContent = cfg.brandName;
@@ -269,7 +384,7 @@
 
   function populateCompanyFilter() {
     if (!els.companyFilter) return;
-    const houses = [...new Set(cfg.products.map((p) => p.house).filter(Boolean))];
+    const houses = [...new Set((cfg.products || []).map((p) => p.house).filter(Boolean))];
     els.companyFilter.innerHTML = [
       `<option value="all">All Companies (${cfg.products.length})</option>`,
       ...houses.map((h) => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`)
@@ -278,7 +393,7 @@
 
   function getFilteredProducts() {
     const query = state.search.trim().toLowerCase();
-    return cfg.products.filter((p) => {
+    return (cfg.products || []).filter((p) => {
       const catOk = state.category === "all" || p.category === state.category;
       const famOk = state.family === "all" || p.scentFamily === state.family;
       const origOk = state.origin === "all" || p.origin === state.origin;
@@ -313,11 +428,14 @@
         const vIdx = state.selectedVariants[p.id] || 0;
         const variant = p.variants[vIdx] || p.variants[0];
         const previewNotes = [...p.notes.top.slice(0, 1), ...p.notes.heart.slice(0, 1), ...p.notes.base.slice(0, 1)];
+        const productHref = getProductRelativeUrl(p);
 
         return `
           <article class="product-card" data-product-id="${escapeHtml(p.id)}">
             <div class="product-media">
-              <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy" />
+              <a href="${escapeHtml(productHref)}" data-action="open-details" data-id="${escapeHtml(p.id)}" aria-label="${escapeHtml(p.name)}">
+                <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy" />
+              </a>
             </div>
             <div class="product-body">
               <div class="product-badges-row">
@@ -329,7 +447,11 @@
                 <span class="stock-dot">● ${escapeHtml(p.stockStatus)}</span>
               </div>
               ${p.house ? `<div class="product-house">House Style: ${escapeHtml(p.house)}</div>` : ""}
-              <h3 class="product-title">${escapeHtml(p.name)}</h3>
+              <h3 class="product-title">
+                <a href="${escapeHtml(productHref)}" data-action="open-details" data-id="${escapeHtml(p.id)}" style="color:inherit;text-decoration:none;">
+                  ${escapeHtml(p.name)}
+                </a>
+              </h3>
               <p class="product-subtitle">${escapeHtml(p.subtitle)}</p>
 
               <div class="notes-chips">
@@ -364,12 +486,13 @@
                   data-action="add-to-cart"
                   data-id="${escapeHtml(p.id)}"
                 >Add to Bag</button>
-                <button
-                  type="button"
+                <a
+                  href="${escapeHtml(productHref)}"
                   class="btn-icon-detail"
                   data-action="open-details"
                   data-id="${escapeHtml(p.id)}"
-                >Notes</button>
+                  style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;"
+                >Notes</a>
               </div>
             </div>
           </article>
@@ -379,7 +502,7 @@
   }
 
   function renderReviews() {
-    els.reviewsGrid.innerHTML = cfg.reviews
+    els.reviewsGrid.innerHTML = (cfg.reviews || [])
       .map(
         (r) => `
       <article class="review-card">
@@ -412,7 +535,7 @@
   }
 
   function renderQuizRecommendation() {
-    const ranked = [...cfg.products].sort((a, b) => scoreProductForQuiz(b) - scoreProductForQuiz(a));
+    const ranked = [...(cfg.products || [])].sort((a, b) => scoreProductForQuiz(b) - scoreProductForQuiz(a));
     const best = ranked[0];
     if (!best) return;
 
@@ -443,20 +566,22 @@
         >
           Add ${escapeHtml(firstVariant.size)} to Bag — ${formatMoney(firstVariant.price)}
         </button>
-        <button
-          type="button"
+        <a
+          href="${escapeHtml(getProductRelativeUrl(best))}"
           class="btn btn-outline btn-sm btn-full"
           data-action="open-details"
           data-id="${escapeHtml(best.id)}"
+          style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;"
         >
           Inspect Full Scent Pyramid
-        </button>
+        </a>
       </div>
     `;
   }
 
-  function openProductModal(productId) {
-    const product = cfg.products.find((p) => p.id === productId);
+  function openProductModal(productId, options = {}) {
+    const { syncUrl = true } = options;
+    const product = (cfg.products || []).find((p) => p.id === productId);
     if (!product) return;
     const vIdx = state.selectedVariants[product.id] || 0;
     const variant = product.variants[vIdx] || product.variants[0];
@@ -496,10 +621,37 @@
     `;
 
     els.productModal.hidden = false;
+    syncSeoForProduct(product);
+    if (syncUrl) {
+      updateProductQueryParam(product);
+    }
+  }
+
+  function closeProductModal(options = {}) {
+    const { syncUrl = true } = options;
+    els.productModal.hidden = true;
+    syncSeoForProduct(null);
+    if (syncUrl) {
+      updateProductQueryParam(null);
+    }
+  }
+
+  function openProductFromUrl() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const slug = params.get("perfume");
+      if (!slug) return;
+      const product = findProductBySlug(slug);
+      if (product) {
+        openProductModal(product.id, { syncUrl: false });
+      }
+    } catch {
+      // Ignore query parse errors
+    }
   }
 
   function addToCart(productId, variantIndex) {
-    const product = cfg.products.find((p) => p.id === productId);
+    const product = (cfg.products || []).find((p) => p.id === productId);
     if (!product) return;
     const idx = typeof variantIndex === "number" ? variantIndex : state.selectedVariants[productId] || 0;
     const variant = product.variants[idx] || product.variants[0];
@@ -747,6 +899,7 @@
       } else if (action === "add-to-cart") {
         addToCart(id);
       } else if (action === "open-details") {
+        e.preventDefault();
         openProductModal(id);
       }
     });
@@ -770,21 +923,40 @@
         addToCart(actionBtn.dataset.id, 0);
         openCart();
       } else if (actionBtn.dataset.action === "open-details") {
+        e.preventDefault();
         openProductModal(actionBtn.dataset.id);
       }
     });
 
     // Product Modal actions
     els.closeProductModal.addEventListener("click", () => {
-      els.productModal.hidden = true;
+      closeProductModal();
     });
     els.productModal.addEventListener("click", (e) => {
-      if (e.target === els.productModal) els.productModal.hidden = true;
+      if (e.target === els.productModal) closeProductModal();
       const addBtn = e.target.closest('[data-action="add-from-modal"]');
       if (addBtn) {
         addToCart(addBtn.dataset.id);
-        els.productModal.hidden = true;
+        closeProductModal();
         openCart();
+      }
+    });
+
+    // Browser Back/Forward support for ?perfume=slug
+    window.addEventListener("popstate", () => {
+      const params = new URLSearchParams(window.location.search);
+      const slug = params.get("perfume");
+      if (slug) {
+        const product = findProductBySlug(slug);
+        if (product) {
+          openProductModal(product.id, { syncUrl: false });
+          return;
+        }
+      }
+      if (!els.productModal.hidden) {
+        closeProductModal({ syncUrl: false });
+      } else {
+        syncSeoForProduct(null);
       }
     });
 
@@ -842,7 +1014,9 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        els.productModal.hidden = true;
+        if (!els.productModal.hidden) {
+          closeProductModal();
+        }
         els.checkoutModal.hidden = true;
         closeCart();
       }
@@ -858,6 +1032,7 @@
   renderQuizRecommendation();
   renderCart();
   bindEvents();
+  openProductFromUrl();
 
   // Fit all 5 size buttons (05ml to 100ml) cleanly inside product cards
   const variantFixStyle = document.createElement("style");
