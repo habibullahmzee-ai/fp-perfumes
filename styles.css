@@ -295,7 +295,7 @@ p { margin: 0; }
 .breadcrumb a:hover { color: var(--gold); }
 .pdp { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: start; padding-bottom: 4rem; }
 .pdp-media { position: sticky; top: 100px; background: var(--sand); }
-.pdp-media img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.pdp-media img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; }
 .pdp-info h1 { font-size: clamp(2.4rem, 5vw, 4rem); margin-bottom: 0.7rem; }
 .pdp-house { font-size: 0.78rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); }
 .pdp-sub { font-family: var(--serif); font-style: italic; font-size: 1.2rem; color: var(--muted); margin: 0.6rem 0 1.4rem; }
@@ -349,7 +349,7 @@ p { margin: 0; }
   .reviews-grid { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: 1fr; gap: 2rem; }
   .trust-grid { gap: 3rem; }
-  .pdp-media { position: static; }
+  .pdp-media { position: static; width: min(100%, 520px); margin-inline: auto; }
   .specs { grid-template-columns: 1fr 1fr; }
   .has-sticky { padding-bottom: 76px; }
   .sticky-buy { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: var(--ink); color: var(--bone); padding: 0.75rem 1.1rem; align-items: center; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--gold); }
