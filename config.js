@@ -58,7 +58,7 @@ window.STORE_CONFIG = {
       longevity: "12–14 Hours",
       projection: "Beast Mode",
       occasion: "Weddings, Evening & Signature Wear",
-      image: "assets/images/fp-signature.jpg",
+      image: "Perfume/images/promise.jpg",
       description:
         "Our flagship Fragrance Promise creation crafted with French & Dubai reserve oils. Deep smoky amberwood layered with warm spices and white florals.",
       notes: {
@@ -82,7 +82,7 @@ window.STORE_CONFIG = {
       longevity: "12–14 Hours",
       projection: "Room-Filling",
       occasion: "Date Nights, Parties & Evenings",
-      image: "assets/images/fp-stronger-with-you.jpg",
+      image: "Perfume/images/stronger-with-you.jpg",
       description:
         "Karachi's viral 'Meetha Wala King' edition blended from French imported oil at 50% strength. Rich caramelized toffee, warm cinnamon, and roasted vanilla.",
       notes: {
@@ -106,7 +106,7 @@ window.STORE_CONFIG = {
       longevity: "12+ Hours",
       projection: "Strong & Classy",
       occasion: "Formal Events, Jummah & Nights",
-      image: "assets/images/fp-oud-wood.jpg",
+      image: "Perfume/images/oud-wood.jpg",
       description:
         "Authentic Dubai-sourced smoky oud softened with creamy sandalwood, rosewood, and warm amber. Delivered in our FP box with velvet pouch.",
       notes: {
@@ -130,7 +130,7 @@ window.STORE_CONFIG = {
       longevity: "12+ Hours",
       projection: "High Projection",
       occasion: "Daily Wear, University & Hangouts",
-      image: "assets/images/scent-oud-dark.jpg",
+      image: "Perfume/images/sauvage-elixir.jpg",
       description:
         "Karachi's top-requested masculine scent made with pure French oil. Crisp peppery bergamot over magnetic ambroxan and warm woody spice.",
       notes: {
@@ -154,7 +154,7 @@ window.STORE_CONFIG = {
       longevity: "10–12 Hours",
       projection: "Strong",
       occasion: "Office, Meetings & Weddings",
-      image: "assets/images/scent-aventus.jpg",
+      image: "Perfume/images/aventus-royal.jpg",
       description:
         "The iconic boss fragrance crafted with high-grade French concentrate. Juicy grilled pineapple and bergamot resting on smoky birch wood and oakmoss.",
       notes: {
@@ -178,7 +178,7 @@ window.STORE_CONFIG = {
       longevity: "10–12 Hours",
       projection: "Clean & Refined",
       occasion: "Corporate Office & Summer Days",
-      image: "assets/images/scent-fresh.jpg",
+      image: "Perfume/images/bleu-de-style.jpg",
       description:
         "Formulated with crisp Swiss imported oil for effortless everyday elegance. Bright citrus and fresh ginger dry down into smooth cedar and incense.",
       notes: {
@@ -202,7 +202,7 @@ window.STORE_CONFIG = {
       longevity: "12–14 Hours",
       projection: "Unforgettable Trail",
       occasion: "Weddings, Valima & Luxury Gifting",
-      image: "assets/images/hero-perfume.jpg",
+      image: "Perfume/images/baccarat-540.jpg",
       description:
         "A mesmerizing sweet-amber aura made from premium French oil. Warm spun saffron and bitter almond glide into glowing ambergris and cedar.",
       notes: {
@@ -226,7 +226,7 @@ window.STORE_CONFIG = {
       longevity: "12+ Hours",
       projection: "Strong & Crowd-Pleasing",
       occasion: "Daily Wear, Jummah & Weddings",
-      image: "assets/images/fp-signature.jpg",
+      image: "Perfume/images/janan-gold.jpg",
       description:
         "One of Pakistan's all-time favorite signatures upgraded with high-density French oil so it projects smoothly all day without fading.",
       notes: {
@@ -250,7 +250,7 @@ window.STORE_CONFIG = {
       longevity: "10–12 Hours",
       projection: "Balanced & Warm",
       occasion: "Shalwar Kameez, Office & Dinners",
-      image: "assets/images/fp-oud-wood.jpg",
+      image: "Perfume/images/zarar-gold.jpg",
       description:
         "Rich Eastern-meets-Western woody spice crafted with smooth Swiss oil. Ideal for traditional wear and formal evening gatherings.",
       notes: {
@@ -274,7 +274,7 @@ window.STORE_CONFIG = {
       longevity: "12+ Hours",
       projection: "Compliment Magnet",
       occasion: "Hot Weather, University & Hangouts",
-      image: "assets/images/scent-fresh.jpg",
+      image: "Perfume/images/hawas-ice.jpg",
       description:
         "Sweet, icy, and loud — Karachi's #1 summer compliment-getter sourced with high-grade Dubai oil. Fresh Italian lemon and plum over crisp ambergris.",
       notes: {
@@ -298,7 +298,7 @@ window.STORE_CONFIG = {
       longevity: "12–14 Hours",
       projection: "Beast Mode",
       occasion: "Evenings, Winter & Coffee Lovers",
-      image: "assets/images/fp-stronger-with-you.jpg",
+      image: "Perfume/images/khamrah-qahwa.jpg",
       description:
         "Rich Arabian roasted coffee meets spiced cinnamon, sweet dates, and creamy praline. Crafted with concentrated Dubai oil for maximum longevity.",
       notes: {
@@ -322,7 +322,7 @@ window.STORE_CONFIG = {
       longevity: "11–13 Hours",
       projection: "Loud & Energetic",
       occasion: "Parties, Nights Out & Gifting",
-      image: "assets/images/scent-fresh.jpg",
+      image: "Perfume/images/eros.jpg",
       description:
         "Bold minty freshness crashing into sweet green apple, tonka bean, and Madagascar vanilla — blended with concentrated French oil.",
       notes: {
@@ -346,7 +346,7 @@ window.STORE_CONFIG = {
       longevity: "12+ Hours",
       projection: "Strong",
       occasion: "Weddings, Mehndi & Night Events",
-      image: "assets/images/hero-perfume.jpg",
+      image: "Perfume/images/1-million.jpg",
       description:
         "Sweet spiced gold-bar energy crafted from pure French oil. Juicy mandarin and cinnamon bark layered over warm amber and smooth leather.",
       notes: {
@@ -370,7 +370,7 @@ window.STORE_CONFIG = {
       longevity: "12+ Hours",
       projection: "Smooth & Long",
       occasion: "Jummah, Eid & Family Gatherings",
-      image: "assets/images/fp-giftbox.jpg",
+      image: "Perfume/images/white-oud-royal.jpg",
       description:
         "Non-harsh, silky Arabian white oud imported from Dubai. Blended with green cardamom and clean white musk — universally loved across Pakistan.",
       notes: {
@@ -394,7 +394,7 @@ window.STORE_CONFIG = {
       longevity: "14+ Hours",
       projection: "Nuclear Trail",
       occasion: "Winter Nights & Luxury Events",
-      image: "assets/images/scent-oud-dark.jpg",
+      image: "Perfume/images/ombre-nomade.jpg",
       description:
         "Deep royal oud infused with dark raspberry, smoky incense, and rose — formulated at 50% oil strength for buyers who demand elite presence.",
       notes: {
@@ -418,7 +418,7 @@ window.STORE_CONFIG = {
       longevity: "12–14 Hours",
       projection: "Beast Mode",
       occasion: "Office, Summer & Formal Wear",
-      image: "assets/images/scent-aventus.jpg",
+      image: "Perfume/images/hacivat.jpg",
       description:
         "Sharper, greener, and longer-lasting cousin of classic pineapple-wood scents, crafted with top-grade French oil and rich oakmoss.",
       notes: {
@@ -442,7 +442,7 @@ window.STORE_CONFIG = {
       longevity: "9–11 Hours",
       projection: "Fresh & Cooling",
       occasion: "Hot Summers, Gym & Daily Wear",
-      image: "assets/images/scent-fresh.jpg",
+      image: "Perfume/images/acqua-di-gio.jpg",
       description:
         "Built specifically to stay crisp in Karachi's coastal humidity using pure Swiss marine-citrus oils, green mandarin, and mineral woods.",
       notes: {
@@ -466,7 +466,7 @@ window.STORE_CONFIG = {
       longevity: "10–12 Hours",
       projection: "Bright & Feminine",
       occasion: "University, Brunch & Gift Sets",
-      image: "assets/images/scent-floral.jpg",
+      image: "Perfume/images/bombshell-passion.jpg",
       description:
         "Karachi's most popular women's everyday scent made with authentic Swiss imported oil. Sparkly passionfruit, soft pink peony, and creamy orchid.",
       notes: {
@@ -490,7 +490,7 @@ window.STORE_CONFIG = {
       longevity: "12+ Hours",
       projection: "Graceful & Rich",
       occasion: "Bridal Gifts, Dinners & Formals",
-      image: "assets/images/scent-floral.jpg",
+      image: "Perfume/images/coco-mademoiselle.jpg",
       description:
         "Timeless Parisian chic crafted from fine French oil. Sparkling citrus opens into lush Turkish rose and sophisticated warm patchouli.",
       notes: {
@@ -514,7 +514,7 @@ window.STORE_CONFIG = {
       longevity: "12+ Hours",
       projection: "Strong & Elegant",
       occasion: "Office, Weddings & Dinner Dates",
-      image: "assets/images/scent-floral.jpg",
+      image: "Perfume/images/libre-intense.jpg",
       description:
         "Warm golden floral intensity crafted from French imported oil — blending crisp lavender with glowing Moroccan orange blossom and Madagascar vanilla.",
       notes: {
@@ -538,7 +538,7 @@ window.STORE_CONFIG = {
       longevity: "12+ Hours",
       projection: "Sweet & Magnetic",
       occasion: "Parties, Weddings & Winter Nights",
-      image: "assets/images/scent-oud-dark.jpg",
+      image: "Perfume/images/black-opium.jpg",
       description:
         "Addictive dark coffee and sweet pear wrapped in jasmine and rich vanilla — formulated with French imported oil for 12-hour evening staying power.",
       notes: {
@@ -562,7 +562,7 @@ window.STORE_CONFIG = {
       longevity: "12+ Hours",
       projection: "Bold & Sweet",
       occasion: "Evening Events, Weddings & Parties",
-      image: "assets/images/scent-oud-dark.jpg",
+      image: "Perfume/images/good-girl-noir.jpg",
       description:
         "Sweet, confident, and seductive Swiss-oil blend combining creamy almond and white tuberose with warm roasted tonka bean and cocoa.",
       notes: {

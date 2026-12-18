@@ -1,4 +1,10 @@
 {
+  "rewrites": [
+    {
+      "source": "/perfume/:path*",
+      "destination": "/Perfume/:path*"
+    }
+  ],
   "redirects": [
     {
       "source": "/",

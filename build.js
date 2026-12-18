@@ -1,7 +1,7 @@
 /**
  * Fragrance Promise static site builder.
  * Run:  node build.js
- * Reads config.js and (re)writes: index.html, perfume/<slug>/index.html,
+ * Reads config.js and (re)writes: index.html, Perfume/<slug>/index.html,
  * sitemap.xml, robots.txt, vercel.json
  */
 const fs = require("fs");
@@ -89,7 +89,7 @@ function layout({ title, description, canonical, ogImage, ogType = "website", ld
   <meta name="twitter:title" content="${esc(title)}" />
   <meta name="twitter:description" content="${esc(description)}" />
   <meta name="twitter:image" content="${esc(ogImage)}" />
-  <link rel="icon" href="/assets/images/fp-logo.jpg" />
+  <link rel="icon" href="/Perfume/images/fp-logo.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400;1,6..96,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" />
@@ -119,7 +119,7 @@ function header() {
 <header class="site-header">
   <div class="container header-inner">
     <a href="/" class="brand-lockup" aria-label="${esc(cfg.brandName)} home">
-      <img src="/assets/images/fp-logo.jpg" alt="${esc(cfg.brandName)} logo" class="brand-avatar" width="44" height="44" />
+      <img src="/Perfume/images/fp-logo.jpg" alt="${esc(cfg.brandName)} logo" class="brand-avatar" width="44" height="44" />
       <span class="brand-text"><span class="brand-logo">${esc(cfg.brandName)}</span><span class="brand-sub">Extrait Perfumes • Karachi</span></span>
     </a>
     <nav class="main-nav" aria-label="Primary">
@@ -160,7 +160,7 @@ function footer() {
         <li><a href="${esc(waHello)}" target="_blank" rel="noopener noreferrer">Order on WhatsApp</a></li>
         <li><a href="mailto:${esc(cfg.supportEmail)}">${esc(cfg.supportEmail)}</a></li>
         <li><a href="${esc(cfg.facebookUrl)}" target="_blank" rel="noopener noreferrer">Facebook page</a></li>
-        ${cfg.instagramUrl ? `<li><a href="${esc(cfg.instagramUrl)}" target="_blank" rel="noopener noreferrer">Instagram</a></li>` : ""}
+${cfg.instagramUrl ? `        <li><a href="${esc(cfg.instagramUrl)}" target="_blank" rel="noopener noreferrer">Instagram</a></li>\n` : ""}
         <li>${esc(cfg.cityOrigin)}</li>
       </ul>
     </div>
@@ -279,7 +279,7 @@ function buildHome() {
       "@id": `${SITE}/#org`,
       name: cfg.brandName,
       url: `${SITE}/`,
-      logo: abs("assets/images/fp-logo.jpg"),
+      logo: abs("Perfume/images/fp-logo.jpg"),
       email: cfg.supportEmail,
       sameAs: [cfg.facebookUrl, cfg.instagramUrl].filter(Boolean),
       address: { "@type": "PostalAddress", addressLocality: "Karachi", addressCountry: "PK" },
@@ -341,7 +341,7 @@ function buildHome() {
         </ul>
       </div>
       <div class="hero-visual">
-        <div class="arch"><img src="/assets/images/fp-signature.jpg" alt="${esc(cfg.brandName)} signature perfume bottle" width="600" height="750" fetchpriority="high" /></div>
+        <div class="arch"><img src="/Perfume/images/fp-signature.jpg" alt="${esc(cfg.brandName)} signature perfume bottle" width="600" height="750" fetchpriority="high" /></div>
         <div class="seal" aria-hidden="true"><span>12<br/>GHANTA<br/>PROMISE</span></div>
       </div>
     </div>
@@ -435,7 +435,7 @@ function buildHome() {
   <section class="section" id="trust">
     <div class="container trust-grid">
       <div class="trust-media reveal">
-        <img src="/assets/images/fp-giftbox.jpg" alt="${esc(cfg.brandName)} gift box with velvet insert" width="640" height="540" loading="lazy" />
+        <img src="/Perfume/images/fp-giftbox.jpg" alt="${esc(cfg.brandName)} gift box with velvet insert" width="640" height="540" loading="lazy" />
         <div class="trust-caption"><strong>Packed and dispatched from ${esc(cfg.cityOrigin)}</strong><span>We inspect, wrap and send every bottle ourselves.</span></div>
       </div>
       <div class="trust-copy">
@@ -476,7 +476,7 @@ function buildHome() {
     title,
     description,
     canonical: `${SITE}/`,
-    ogImage: abs("assets/images/fp-signature.jpg"),
+    ogImage: abs("Perfume/images/fp-signature.jpg"),
     ld,
     body
   });
@@ -648,7 +648,7 @@ const write = (rel, data) => {
 };
 
 write("index.html", buildHome());
-cfg.products.forEach((p) => write(`perfume/${slugify(p.name)}/index.html`, buildPerfume(p)));
+cfg.products.forEach((p) => write(`Perfume/${slugify(p.name)}/index.html`, buildPerfume(p)));
 
 const urls = [{ loc: `${SITE}/`, pr: "1.0" }, ...cfg.products.map((p) => ({ loc: `${SITE}${pageUrl(p)}`, pr: "0.8" }))];
 write(
@@ -662,6 +662,7 @@ write(
   "vercel.json",
   JSON.stringify(
     {
+      rewrites: [{ source: "/perfume/:path*", destination: "/Perfume/:path*" }],
       redirects: cfg.products.map((p) => ({
         source: "/",
         has: [{ type: "query", key: "perfume", value: slugify(p.name) }],
