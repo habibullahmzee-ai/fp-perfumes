@@ -648,7 +648,12 @@ const write = (rel, data) => {
 };
 
 write("index.html", buildHome());
-cfg.products.forEach((p) => write(`Perfume/${slugify(p.name)}/index.html`, buildPerfume(p)));
+cfg.products.forEach((p) => {
+  const slug = slugify(p.name);
+  const page = buildPerfume(p);
+  write(`Perfume/${slug}/index.html`, page);
+  write(`perfume/${slug}/index.html`, page);
+});
 
 const urls = [{ loc: `${SITE}/`, pr: "1.0" }, ...cfg.products.map((p) => ({ loc: `${SITE}${pageUrl(p)}`, pr: "0.8" }))];
 write(
@@ -662,7 +667,6 @@ write(
   "vercel.json",
   JSON.stringify(
     {
-      rewrites: [{ source: "/perfume/:path*", destination: "/Perfume/:path*" }],
       redirects: cfg.products.map((p) => ({
         source: "/",
         has: [{ type: "query", key: "perfume", value: slugify(p.name) }],

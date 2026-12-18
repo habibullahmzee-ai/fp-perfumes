@@ -4,7 +4,7 @@ Static site (no backend). Hosted on Vercel from GitHub.
 
 ## What is in this folder
 - `index.html` — homepage (generated)
-- `Perfume/<slug>/index.html` — one real page per perfume (generated, opens in its own tab)
+- `Perfume/<slug>/index.html` — one real page per perfume (generated, opens in its own tab); lowercase `perfume/` copies keep existing links working
 - `config.js` — **the only file you edit**: prices, products, WhatsApp, email, payment accounts
 - `app.js` — cart, filters, scent quiz, WhatsApp checkout (Karachi = COD, other cities = advance)
 - `styles.css` — design
