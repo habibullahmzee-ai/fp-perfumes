@@ -20,16 +20,29 @@ window.STORE_CONFIG = {
   slogan: "We Don't Sell Perfume, We Promise Fragrance.",
   promiseBadge: "12 Ghanta Promise • 100% Imported Oils",
   whatsappNumber: "923333246535",
-  supportEmail: "orders@fragrancepromise.example",
-  instagramHandle: "@fragrancepromise.pk",
+  siteUrl: "https://fp-perfumes.vercel.app",
+  supportEmail: "adnanusha@gmail.com",
+  facebookUrl: "https://www.facebook.com/fragrancepromiseofficial/",
+  instagramUrl: "", // optional: paste your Instagram link here to show it in the footer
   cityOrigin: "Karachi, Pakistan",
   currencySymbol: "Rs.",
   freeDeliveryThreshold: 4000,
   standardDeliveryFee: 250,
 
-  dispatchWindow: "Karachi Same/Next-Day • Nationwide COD",
+  dispatchWindow: "Karachi Same/Next-Day • COD in Karachi",
   deliveryEta: "Same/Next-Day in Karachi & 2–4 working days across Pakistan",
   returnPolicyDays: 7,
+
+  // ---- PAYMENT RULE ----
+  // Karachi = Cash on Delivery. Every other city = advance payment before dispatch.
+  // Fill in your real account details below. Rows with empty "details" are hidden.
+  // Until you fill them, customers are told you will WhatsApp the account details.
+  codCity: "Karachi",
+  advanceAccounts: [
+    { label: "Bank Transfer", details: "" },   // e.g. "Meezan Bank • Title: Your Name • IBAN: PK00 XXXX ..."
+    { label: "JazzCash", details: "" },        // e.g. "0300 1234567 • Title: Your Name"
+    { label: "EasyPaisa", details: "" }        // e.g. "0300 1234567 • Title: Your Name"
+  ],
 
   products: [
     {

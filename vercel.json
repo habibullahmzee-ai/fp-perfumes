@@ -1,0 +1,268 @@
+{
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "perfume",
+          "value": "the-promise-signature"
+        }
+      ],
+      "destination": "/perfume/the-promise-signature/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "perfume",
+          "value": "stronger-with-you-intensely"
+        }
+      ],
+      "destination": "/perfume/stronger-with-you-intensely/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "perfume",
+          "value": "oud-wood"
+        }
+      ],
+      "destination": "/perfume/oud-wood/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "perfume",
+          "value": "sauvage-elixir"
+        }
+      ],
+      "destination": "/perfume/sauvage-elixir/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "perfume",
+          "value": "aventus-royal"
+        }
+      ],
+      "destination": "/perfume/aventus-royal/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "perfume",
+          "value": "bleu-de-style-bleu-noir"
+        }
+      ],
+      "destination": "/perfume/bleu-de-style-bleu-noir/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "perfume",
+          "value": "baccarat-rouge-540-extrait"
+        }
+      ],
+      "destination": "/perfume/baccarat-rouge-540-extrait/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "perfume",
+          "value": "janan-gold"
+        }
+      ],
+      "destination": "/perfume/janan-gold/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "perfume",
+          "value": "zarar-gold"
+        }
+      ],
+      "destination": "/perfume/zarar-gold/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "perfume",
+          "value": "hawas-ice"
+        }
+      ],
+      "destination": "/perfume/hawas-ice/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "perfume",
+          "value": "khamrah-qahwa"
+        }
+      ],
+      "destination": "/perfume/khamrah-qahwa/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "perfume",
+          "value": "eros"
+        }
+      ],
+      "destination": "/perfume/eros/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "perfume",
+          "value": "1-million"
+        }
+      ],
+      "destination": "/perfume/1-million/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "perfume",
+          "value": "white-oud-royal"
+        }
+      ],
+      "destination": "/perfume/white-oud-royal/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "perfume",
+          "value": "ombre-nomade"
+        }
+      ],
+      "destination": "/perfume/ombre-nomade/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "perfume",
+          "value": "hacivat"
+        }
+      ],
+      "destination": "/perfume/hacivat/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "perfume",
+          "value": "acqua-di-gio-profondo"
+        }
+      ],
+      "destination": "/perfume/acqua-di-gio-profondo/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "perfume",
+          "value": "bombshell-passion"
+        }
+      ],
+      "destination": "/perfume/bombshell-passion/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "perfume",
+          "value": "coco-mademoiselle-velvet"
+        }
+      ],
+      "destination": "/perfume/coco-mademoiselle-velvet/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "perfume",
+          "value": "libre-intense"
+        }
+      ],
+      "destination": "/perfume/libre-intense/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "perfume",
+          "value": "black-opium"
+        }
+      ],
+      "destination": "/perfume/black-opium/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "perfume",
+          "value": "good-girl-noir"
+        }
+      ],
+      "destination": "/perfume/good-girl-noir/",
+      "permanent": true
+    }
+  ]
+}

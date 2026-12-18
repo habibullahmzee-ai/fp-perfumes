@@ -1,53 +1,21 @@
-# FRAGRANCE PROMISE (FP) — Perfume Storefront
+# FRAGRANCE PROMISE (FP) — Storefront
 
-A zero-cost, trust-focused D2C perfume storefront built for direct selling, hand-packing, and Cash on Delivery (COD) + WhatsApp order confirmation.
+Static site (no backend). Hosted on Vercel from GitHub.
 
-## Project Structure
+## What is in this folder
+- `index.html` — homepage (generated)
+- `perfume/<slug>/index.html` — one real page per perfume (generated, opens in its own tab)
+- `config.js` — **the only file you edit**: prices, products, WhatsApp, email, payment accounts
+- `app.js` — cart, filters, scent quiz, WhatsApp checkout (Karachi = COD, other cities = advance)
+- `styles.css` — design
+- `sitemap.xml`, `robots.txt`, `vercel.json` — SEO files and old `/?perfume=` redirects
+- `build.js` — regenerates the generated files from `config.js` (`node build.js`)
+- `assets/images/` — logo, bottles, gift box (keep your existing folder)
 
-- `index.html` — Main storefront layout (Hero, Trust Guarantees, Filterable Collection, Interactive Scent Finder, Packing & Dispatch Proof, Reviews, FAQ, Cart Drawer, Checkout Modal)
-- `styles.css` — Black & Gold luxury responsive theme
-- `config.js` — **Edit this file only** to update your WhatsApp number, brand name, delivery charges, reviews, and perfume prices/catalog
-- `app.js` — Cart persistence (`localStorage`), Scent Finder matching logic, Product Notes modal, and WhatsApp order receipt generator
-- `assets/images/` — Brand logo, gift box, and product bottle photos
+## Payment details
+Open `config.js` -> `advanceAccounts` and fill `details` for Bank / JazzCash / EasyPaisa.
+Empty rows are hidden and customers are told you will WhatsApp the account details.
 
----
-
-## Step 1: Customize With Your Real Business Info
-
-Open `config.js` and update:
-1. `whatsappNumber`: Replace `"923001234567"` with your real WhatsApp number (with country code, no `+`, e.g. `"923211234567"`).
-2. `brandName`: Currently `"FRAGRANCE PROMISE"` (matching your FP logo and bottles). Change it if desired.
-3. `products`: Update bottle prices (`50ml` / `100ml`), stock badges, or add more perfumes.
-4. `freeDeliveryThreshold` & `standardDeliveryFee`: Adjust delivery charges.
-
----
-
-## Step 2: Host Your Website 100% Free
-
-Because this site uses pure static HTML/CSS/JS with zero backend cost, you can host it free forever on any of these platforms:
-
-### Option A: Cloudflare Pages (Recommended — Fast & Unlimited Bandwidth)
-1. Create a free account at Cloudflare.
-2. Go to **Workers & Pages -> Create -> Pages -> Upload assets**.
-3. Drag and drop the entire `perfume-store` folder.
-4. Your site goes live immediately on a free `*.pages.dev` URL with free SSL (HTTPS).
-
-### Option B: Netlify Drop (Fastest — 30 Seconds)
-1. Go to Netlify Drop (`app.netlify.com/drop`).
-2. Drag and drop the `perfume-store` folder.
-3. Your live website link is ready right away.
-
-### Option C: GitHub Pages
-1. Upload this folder to a public GitHub repository.
-2. Open **Settings -> Pages -> Deploy from main branch**.
-3. Your site goes live at `https://yourusername.github.io/repo-name/`.
-
----
-
-## Step 3: How to Earn & Build Customer Trust (Zero Paid Ads Needed Initially)
-
-1. **Packing Videos on TikTok / Instagram Reels / WhatsApp Status:** Record short 15-second clips of yourself bubble-wrapping bottles inside the FP gift box and put your website link in bio.
-2. **Send Parcel Photo Before Dispatch:** When an order arrives on your WhatsApp from the website, reply with a photo of the packed box + courier slip — this turns first-time COD buyers into repeat customers.
-3. **Later Upgrade Path (When Profit Starts):**
-   - Buy a custom `.com` or `.pk` domain and connect it free to Cloudflare Pages.
-   - Add online card/wallet payments (PayFast, Safepay, JazzCash/EasyPaisa API, or Stripe) if needed.
+## After changing config.js (prices, new perfume)
+The perfume pages are pre-generated, so changes to products need a rebuild:
+run `node build.js`, then upload the changed files. Or ask Claude to regenerate them.
