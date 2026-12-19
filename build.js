@@ -271,7 +271,7 @@ function miniCard(p) {
 function buildHome() {
   const houses = [...new Set(cfg.products.map((p) => p.house))];
   const title = `${cfg.brandName} | Premium Extrait Perfumes in Pakistan`;
-  const description = `Shop ${cfg.products.length} long-lasting extrait perfumes inspired by luxury icons. Imported French, Swiss & Dubai oils, hand-packed in Karachi. COD in Karachi, delivery across Pakistan.`;
+  const description = "Shop long-lasting extrait perfumes inspired by luxury icons. Imported French, Swiss & Dubai oils, hand-packed in Karachi. COD in Karachi, delivery across Pakistan.";
   const ld = [
     {
       "@context": "https://schema.org",
@@ -336,7 +336,6 @@ function buildHome() {
         </div>
         <ul class="hero-stats">
           <li><strong>12+ hrs</strong><span>Lasting promise</span></li>
-          <li><strong>${cfg.products.length}</strong><span>Signature scents</span></li>
           <li><strong>${money(lowest(cfg.products[0]))}</strong><span>Starting price</span></li>
         </ul>
       </div>
@@ -349,26 +348,20 @@ function buildHome() {
 
   <div class="ticker" aria-hidden="true"><div class="ticker-track">${tickerHtml}</div></div>
 
-  <section class="pillars">
-    <div class="container pillar-grid">
-      ${pillars.map(([h, t]) => `<div class="pillar reveal"><h3>${esc(h)}</h3><p>${esc(t)}</p></div>`).join("")}
-    </div>
-  </section>
-
   <section class="section" id="collection">
     <div class="container">
       <div class="section-head reveal">
-        <div><span class="kicker">The collection</span><h2>${cfg.products.length} fragrances, one promise</h2></div>
+        <div><span class="kicker">The collection</span><h2>Many fragrances, one promise</h2></div>
         <p class="lead">Pick a size from 05ml to 100ml. Open any perfume in its own page for notes, longevity and details. Orders above ${money(cfg.freeDeliveryThreshold)} get free delivery.</p>
       </div>
       <div class="catalog-tools">
         <input type="search" id="catalog-search" class="catalog-search" placeholder="Search a perfume, house or note (Oud, Dior, Vanilla...)" aria-label="Search perfumes" />
         <div class="house-wrap">
           <select id="company-filter" class="house-select" aria-label="Filter by inspired-by house">
-            <option value="all">All houses (${cfg.products.length})</option>
+            <option value="all">All houses</option>
             ${houses.map((h) => `<option value="${esc(h)}">${esc(h)}</option>`).join("")}
           </select>
-          <span class="catalog-count" id="catalog-count">${cfg.products.length} fragrances</span>
+          <span class="catalog-count" id="catalog-count"></span>
         </div>
       </div>
       <div class="filter-bar">
@@ -396,6 +389,12 @@ function buildHome() {
         ${cfg.products.map(productCard).join("\n")}
       </div>
       <p class="empty-grid" id="empty-grid" hidden>No perfume matches that search. Try clearing the filters.</p>
+    </div>
+  </section>
+
+  <section class="pillars">
+    <div class="container pillar-grid">
+      ${pillars.map(([h, t]) => `<div class="pillar reveal"><h3>${esc(h)}</h3><p>${esc(t)}</p></div>`).join("")}
     </div>
   </section>
 
