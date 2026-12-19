@@ -329,7 +329,7 @@ function buildHome() {
       <div class="hero-copy">
         <span class="eyebrow">Karachi studio • Extrait de parfum</span>
         <h1>We don't sell perfume, <em>we promise fragrance.</em></h1>
-        <p class="hero-sub">Long-lasting extrait perfumes in Pakistan, blended from Grade-A oils imported from France, Switzerland and Dubai. Hand-packed and dispatched directly from our Karachi studio.</p>
+        <p class="hero-sub">Long-lasting extrait perfumes in Pakistan. Grade-A imported oils, hand-packed in Karachi.</p>
         <div class="hero-ctas">
           <a href="#collection" class="btn btn-gold">Shop the collection</a>
           <a href="#scent-finder" class="btn btn-ghost-light">Find my scent</a>
