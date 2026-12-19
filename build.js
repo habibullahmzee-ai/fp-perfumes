@@ -340,7 +340,7 @@ function buildHome() {
         </ul>
       </div>
       <div class="hero-visual">
-        <div class="arch"><img src="/Perfume/images/fp-signature.jpg" alt="${esc(cfg.brandName)} signature perfume bottle" width="600" height="750" fetchpriority="high" /></div>
+        <div class="arch"><img src="/Perfume/images/fp-signature%20banner.jpg" alt="${esc(cfg.brandName)} signature perfume bottle" width="600" height="750" fetchpriority="high" /></div>
         <div class="seal" aria-hidden="true"><span>12<br/>GHANTA<br/>PROMISE</span></div>
       </div>
     </div>
